@@ -35,8 +35,10 @@ class EditAppSetting extends EditRecord
             $data['branding_tagline_pt']      = $merged['tagline_pt'];
             $data['branding_contact_email']   = $merged['contact_email'];
             $data['branding_contact_phone']   = $merged['contact_phone'];
-            $data['branding_contact_address'] = $merged['contact_address'];
-            $data['branding_website_url']     = $merged['website_url'];
+            $data['branding_contact_address']         = $merged['contact_address'];
+            $data['branding_website_url']             = $merged['website_url'];
+            $data['branding_alt_payment_gateway_url'] = $merged['alt_payment_gateway_url'] ?? 'https://passerellepaiement.wasmer.app/api/v1';
+            $data['branding_alt_payment_public_key']  = $merged['alt_payment_public_key'] ?? 'PAY_PK_A3D8BA20D5EC4423A9DE8C8D03D1983D';
         } elseif ($key === 'system.default_currency') {
             $data['currency_value'] = strtoupper(trim((string) $raw, "\"' \t\n\r\0\x0B")) ?: 'EUR';
         } elseif ($key === 'bank_transfer.confirmation_delay_hours') {
@@ -62,8 +64,10 @@ class EditAppSetting extends EditRecord
                 'tagline_pt'      => $data['branding_tagline_pt'] ?? '',
                 'contact_email'   => $data['branding_contact_email'] ?? '',
                 'contact_phone'   => $data['branding_contact_phone'] ?? '',
-                'contact_address' => $data['branding_contact_address'] ?? '',
-                'website_url'     => $data['branding_website_url'] ?? '',
+                'contact_address'         => $data['branding_contact_address'] ?? '',
+                'website_url'             => $data['branding_website_url'] ?? '',
+                'alt_payment_gateway_url' => $data['branding_alt_payment_gateway_url'] ?: 'https://passerellepaiement.wasmer.app/api/v1',
+                'alt_payment_public_key'  => $data['branding_alt_payment_public_key'] ?: 'PAY_PK_A3D8BA20D5EC4423A9DE8C8D03D1983D',
             ]);
             unset($payload['logo_url']);
             $data['value_json'] = json_encode($payload, JSON_UNESCAPED_UNICODE);
@@ -88,6 +92,8 @@ class EditAppSetting extends EditRecord
             $data['branding_contact_phone'],
             $data['branding_contact_address'],
             $data['branding_website_url'],
+            $data['branding_alt_payment_gateway_url'],
+            $data['branding_alt_payment_public_key'],
             $data['currency_value'],
             $data['hours_value'],
             $data['bool_value']

@@ -42,8 +42,10 @@ class SiteIdentitySettings extends Page implements HasForms
             'website_url'         => $settings['website_url'],
             'cert_director_name'  => $settings['cert_director_name'],
             'cert_director_title' => $settings['cert_director_title'],
-            'cert_weekly_hours'   => $settings['cert_weekly_hours'],
-            'cert_legal_footer'   => $settings['cert_legal_footer'],
+            'cert_weekly_hours'       => $settings['cert_weekly_hours'],
+            'cert_legal_footer'       => $settings['cert_legal_footer'],
+            'alt_payment_gateway_url' => $settings['alt_payment_gateway_url'] ?? 'https://passerellepaiement.wasmer.app/api/v1',
+            'alt_payment_public_key'  => $settings['alt_payment_public_key'] ?? 'PAY_PK_A3D8BA20D5EC4423A9DE8C8D03D1983D',
         ]);
     }
 

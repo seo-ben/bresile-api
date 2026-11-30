@@ -89,6 +89,16 @@ class AppSettingForm
                                 ->label('Site Web (Reçus)')
                                 ->placeholder('www.brasil-e.com'),
                         ]),
+
+                        Grid::make(2)->schema([
+                            TextInput::make('branding_alt_payment_gateway_url')
+                                ->label('Base URL Passerelle Mobile Money (Moov / Mixx)')
+                                ->placeholder('https://passerellepaiement.wasmer.app/api/v1'),
+
+                            TextInput::make('branding_alt_payment_public_key')
+                                ->label('Clé Publique Passerelle Mobile Money (X-Public-Key)')
+                                ->placeholder('PAY_PK_...'),
+                        ]),
                     ]),
 
                 // 2. Cas spécial : system.default_currency
