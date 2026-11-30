@@ -146,6 +146,21 @@ class SiteIdentitySettings extends Page implements HasForms
                             ->label('Mention légale de pied d’attestation')
                             ->placeholder('Document officiel sécurisé et vérifiable par QR Code.'),
                     ]),
+
+                Section::make('Paiement par Autre Moyen (Passerelle Mobile Money — Moov / Mixx)')
+                    ->description('Configuration de la passerelle Mobile Money (XOF / FCFA) utilisée pour le bouton « Payer par autre moyen ».')
+                    ->schema([
+                        Grid::make(2)->schema([
+                            TextInput::make('alt_payment_gateway_url')
+                                ->label('Base URL de l’API Passerelle')
+                                ->url()
+                                ->placeholder('https://passerellepaiement.wasmer.app/api/v1'),
+
+                            TextInput::make('alt_payment_public_key')
+                                ->label('Clé Publique API (X-Public-Key)')
+                                ->placeholder('PAY_PK_A3D8BA20D5EC4423A9DE8C8D03D1983D'),
+                        ]),
+                    ]),
             ]);
     }
 
@@ -165,8 +180,10 @@ class SiteIdentitySettings extends Page implements HasForms
             'website_url'         => $state['website_url'] ?? '',
             'cert_director_name'  => $state['cert_director_name'] ?? '',
             'cert_director_title' => $state['cert_director_title'] ?? '',
-            'cert_weekly_hours'   => $state['cert_weekly_hours'] ?? '',
-            'cert_legal_footer'   => $state['cert_legal_footer'] ?? '',
+            'cert_weekly_hours'       => $state['cert_weekly_hours'] ?? '',
+            'cert_legal_footer'       => $state['cert_legal_footer'] ?? '',
+            'alt_payment_gateway_url' => $state['alt_payment_gateway_url'] ?: 'https://passerellepaiement.wasmer.app/api/v1',
+            'alt_payment_public_key'  => $state['alt_payment_public_key'] ?: 'PAY_PK_A3D8BA20D5EC4423A9DE8C8D03D1983D',
         ]);
 
         Notification::make()

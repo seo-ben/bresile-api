@@ -19,7 +19,8 @@ class PaymentController extends Controller
 
     public function __construct(
         protected PaymentService $paymentService,
-        protected \App\Services\StripePaymentService $stripeService
+        protected \App\Services\StripePaymentService $stripeService,
+        protected \App\Services\MobileMoneyGatewayService $mobileMoneyService
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -140,5 +141,88 @@ class PaymentController extends Controller
             data: $result,
             message: $result['message'] ?? 'Statut du paiement vérifié.'
         );
+    }
+
+    /**
+     * Crée une session de paiement Mobile Money (Moov Money / Mixx by Yas) via la passerelle externe.
+     */
+    public function createMobileMoneySession(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'enrollment_id'   => 'nullable|integer',
+            'amount'          => 'required|numeric|min:0.5',
+            'currency'        => 'nullable|string|max:3',
+            'description'     => 'nullable|string|max:200',
+            'purpose'         => 'nullable|string|in:service_fee,level_fee,final_settlement',
+            'frontend_origin' => 'nullable|string|max:255',
+        ]);
+
+        $user = $request->user()->load('profile');
+        $enrollment = null;
+
+        if (! empty($validated['enrollment_id'])) {
+            $enrollment = \App\Models\Enrollment::where('id', $validated['enrollment_id'])
+                ->where('student_id', $user->id)
+                ->first();
+        }
+        if (! $enrollment) {
+            $enrollment = \App\Models\Enrollment::where('student_id', $user->id)->latest('id')->first();
+        }
+        if (! $enrollment) {
+            return $this->errorResponse('Aucun dossier d’inscription trouvé pour cet étudiant.', Response::HTTP_NOT_FOUND);
+        }
+
+        try {
+            $session = $this->mobileMoneyService->createSession(
+                user: $user,
+                enrollment: $enrollment,
+                amount: (float) $validated['amount'],
+                currency: (string) ($validated['currency'] ?? 'EUR'),
+                title: (string) ($validated['description'] ?? 'Paiement Scolarité Brasil·É'),
+                purpose: (string) ($validated['purpose'] ?? 'level_fee'),
+                frontendOrigin: $validated['frontend_origin'] ?? null
+            );
+
+            return $this->successResponse(
+                data: $session,
+                message: 'Session de paiement Mobile Money créée avec succès.',
+                code: Response::HTTP_CREATED
+            );
+        } catch (\Throwable $e) {
+            return $this->errorResponse(
+                message: $e->getMessage(),
+                code: Response::HTTP_BAD_GATEWAY
+            );
+        }
+    }
+
+    /**
+     * Vérifie le statut réel d'une transaction Mobile Money auprès de la passerelle.
+     */
+    public function verifyMobileMoneyPayment(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'reference' => 'required|string|max:120',
+        ]);
+
+        $result = $this->mobileMoneyService->verifyReference($validated['reference']);
+
+        return $this->successResponse(
+            data: $result,
+            message: $result['message'] ?? 'Statut du paiement vérifié.'
+        );
+    }
+
+    /**
+     * Endpoint Webhook public appelé par la passerelle (payment.success, payment.rejected).
+     */
+    public function mobileMoneyWebhook(Request $request): JsonResponse
+    {
+        $result = $this->mobileMoneyService->handleWebhook($request->all());
+
+        return response()->json([
+            'success' => true,
+            'data'    => $result,
+        ], Response::HTTP_OK);
     }
 }

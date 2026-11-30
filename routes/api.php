@@ -18,6 +18,8 @@ Route::prefix('v1')->group(function () {
     // Authentification
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1');
+    Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
 
     // Formulaire d'inscription dynamique (piloté par l'admin via CMS)
     Route::get('/forms/registration', [FormController::class, 'getRegistrationForm']);
@@ -44,6 +46,9 @@ Route::prefix('v1')->group(function () {
     // Vérification publique d'une attestation d'inscription sécurisée (QR Code / Code unique)
     Route::get('/certificates/verify/{code}', [AcademicController::class, 'verifyCertificate']);
 
+    // Webhook instantané de la passerelle Mobile Money (Moov Money / Mixx by Yas)
+    Route::post('/payments/mobile-money/webhook', [PaymentController::class, 'mobileMoneyWebhook']);
+
 
     // ==========================================
     // 2. ENDPOINTS PROTÉGÉS (auth:sanctum)
@@ -68,6 +73,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/payments', [PaymentController::class, 'store']);
         Route::post('/payments/stripe/checkout', [PaymentController::class, 'createStripeCheckout']);
         Route::post('/payments/stripe/verify', [PaymentController::class, 'verifyStripeSession']);
+        Route::post('/payments/mobile-money/create', [PaymentController::class, 'createMobileMoneySession']);
+        Route::post('/payments/mobile-money/verify', [PaymentController::class, 'verifyMobileMoneyPayment']);
 
         // Procédure de Visa & Remboursement
         Route::get('/visa/{enrollmentId}', [VisaController::class, 'show']);

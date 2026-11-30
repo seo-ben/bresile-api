@@ -23,7 +23,10 @@ class SiteSettingsService
             'cert_director_name'   => 'Direction Pédagogique Brasil·É',
             'cert_director_title'  => 'Direction des Admissions & Mobilité Internationale',
             'cert_weekly_hours'    => '20 heures / semaine (Minimum consulaire VITEM IV respecté)',
-            'cert_legal_footer'    => 'Document officiel sécurisé et vérifiable par QR Code. Valable pour les démarches consulaires et administratives.',
+            'cert_legal_footer'       => 'Document officiel sécurisé et vérifiable par QR Code. Valable pour les démarches consulaires et administratives.',
+            'alt_payment_url'         => 'https://passerellepaiement.wasmer.app',
+            'alt_payment_gateway_url' => 'https://passerellepaiement.wasmer.app/api/v1',
+            'alt_payment_public_key'  => 'PAY_PK_A3D8BA20D5EC4423A9DE8C8D03D1983D',
         ];
     }
 
@@ -105,6 +108,7 @@ class SiteSettingsService
             'cert_director_title' => $s['cert_director_title'],
             'cert_weekly_hours'   => $s['cert_weekly_hours'],
             'cert_legal_footer'   => $s['cert_legal_footer'],
+            'alt_payment_url'     => $s['alt_payment_url'] ?: 'https://pay.brasil-e.com',
         ];
     }
 }

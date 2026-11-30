@@ -235,6 +235,25 @@ class UserResource extends JsonResource
                         'enrolled_at'                     => $enrollment->enrolled_at ? ($enrollment->enrolled_at instanceof \DateTimeInterface ? $enrollment->enrolled_at->format('d/m/Y') : date('d/m/Y', strtotime($enrollment->enrolled_at))) : null,
                         'installments'                    => $installments,
                         'payments'                        => $paymentsList,
+                        'pending_mobile_money_payments'   => \App\Models\Payment::where('enrollment_id', $enrollment->id)
+                            ->where('method', 'mobile_money')
+                            ->where('status', '!=', 'confirmed')
+                            ->whereNotNull('gateway_reference')
+                            ->orderByDesc('id')
+                            ->limit(5)
+                            ->get()
+                            ->map(fn ($mp) => [
+                                'id'               => $mp->id,
+                                'reference'        => $mp->gateway_reference,
+                                'purpose'          => $mp->purpose,
+                                'amount'           => (float) $mp->amount,
+                                'currency'         => $mp->currency ?: 'XOF',
+                                'status'           => $mp->status,
+                                'rejection_reason' => $mp->failure_reason,
+                                'checkout_url'     => 'https://passerellepaiement.wasmer.app/pay/' . urlencode((string) $mp->gateway_reference),
+                                'created_at'       => $mp->created_at?->format('d/m/Y H:i'),
+                            ])
+                            ->values(),
                     ];
                 });
             }),
