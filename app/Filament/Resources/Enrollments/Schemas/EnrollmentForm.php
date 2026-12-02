@@ -138,13 +138,8 @@ class EnrollmentForm
                         Select::make('study_purpose')
                             ->label('Objet d’Étude')
                             ->options([
-                                'etudes_superieures' => 'Études Supérieures / Université',
-                                'business_affaires'  => 'Business & Affaires',
-                                'travail'            => 'Travail / Carrière Professionnelle',
-                                'conversation'       => 'Conversation & Culture',
-                                'celpe_bras'         => 'Examen Officiel CELPE-Bras',
-                                'tourisme_immersion' => 'Voyage & Immersion',
-                                'autre'              => 'Autre projet',
+                                'social'        => 'Social',
+                                'professionnel' => 'Professionnel',
                             ])
                             ->searchable()
                             ->placeholder('Sélectionner l’objet'),

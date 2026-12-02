@@ -71,6 +71,8 @@ class EnrollmentsTable
                     ->badge()
                     ->color('warning')
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'social'             => 'Social',
+                        'professionnel'      => 'Professionnel',
                         'etudes_superieures' => 'Études Supérieures',
                         'business_affaires'  => 'Business / Affaires',
                         'travail'            => 'Travail',
