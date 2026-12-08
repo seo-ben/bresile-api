@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\V1\AcademicController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
+use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\FormController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\StudentRequestController;
 use App\Http\Controllers\Api\V1\VisaController;
@@ -29,6 +31,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/levels', [AcademicController::class, 'getLevels']);
         Route::get('/cities', [AcademicController::class, 'getCities']);
         Route::get('/universities', [AcademicController::class, 'getUniversities']);
+        Route::get('/university-courses', [AcademicController::class, 'getUniversityCourses']);
         Route::get('/refund-policies', [AcademicController::class, 'getRefundPolicies']);
         Route::get('/enrollment-steps', [AcademicController::class, 'getEnrollmentSteps']);
         Route::get('/cms/{key}', [AcademicController::class, 'getCmsContent']);
@@ -45,6 +48,9 @@ Route::prefix('v1')->group(function () {
 
     // Vérification publique d'une attestation d'inscription sécurisée (QR Code / Code unique)
     Route::get('/certificates/verify/{code}', [AcademicController::class, 'verifyCertificate']);
+
+    // Catalogue public des événements publiés
+    Route::get('/events', [EventController::class, 'index']);
 
     // Webhook instantané de la passerelle Mobile Money (Moov Money / Mixx by Yas)
     Route::post('/payments/mobile-money/webhook', [PaymentController::class, 'mobileMoneyWebhook']);
@@ -67,6 +73,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/enrollments', [EnrollmentController::class, 'index']);
         Route::get('/enrollments/{id}', [EnrollmentController::class, 'show']);
         Route::post('/enrollments', [EnrollmentController::class, 'store']);
+        Route::post('/enrollments/select-course', [EnrollmentController::class, 'selectCourse']);
 
         // Paiements & Déclarations de virement
         Route::get('/payments', [PaymentController::class, 'index']);
@@ -84,5 +91,16 @@ Route::prefix('v1')->group(function () {
         // Demandes étudiantes à l'administration (avec pièces jointes et retours)
         Route::get('/student-requests', [StudentRequestController::class, 'index']);
         Route::post('/student-requests', [StudentRequestController::class, 'store']);
+
+        // Notifications In-App de l'étudiant
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+
+        // Événements, participations, échanges & invitations
+        Route::get('/my-events', [EventController::class, 'myEvents']);
+        Route::post('/events/{id}/participate', [EventController::class, 'participate']);
+        Route::post('/event-participations/{id}/messages', [EventController::class, 'sendMessage']);
+        Route::post('/event-participations/{id}/verify-payment', [EventController::class, 'verifyParticipationPayment']);
     });
 });

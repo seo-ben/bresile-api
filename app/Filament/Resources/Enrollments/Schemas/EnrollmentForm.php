@@ -7,7 +7,9 @@ use App\Models\LevelOffer;
 use App\Models\OfferPaymentPlan;
 use App\Services\CurrencyService;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Wizard\Step;
@@ -135,19 +137,51 @@ class EnrollmentForm
                             ])
                             ->placeholder('Aucun (En ligne)'),
 
+                        Select::make('university_course_id')
+                            ->label('Cours Universitaire Sélectionné')
+                            ->options(fn () => \App\Models\UniversityCourse::with('university')
+                                ->orderBy('position')
+                                ->get()
+                                ->mapWithKeys(fn ($c) => [
+                                    $c->id => ($c->university?->sigle ? "[{$c->university->sigle}] " : '') . "{$c->title} ({$c->price} {$c->currency})",
+                                ]))
+                            ->searchable()
+                            ->placeholder('Aucun cours sélectionné'),
+
                         Select::make('study_purpose')
                             ->label('Objet d’Étude')
                             ->options([
                                 'social'        => 'Social',
                                 'professionnel' => 'Professionnel',
                             ])
-                            ->searchable()
                             ->placeholder('Sélectionner l’objet'),
 
-                        TextInput::make('previous_level_certificate_path')
-                            ->label('Justificatif Niveau Précédent (Fichier)')
-                            ->placeholder('Aucun fichier téléversé')
-                            ->readOnly(),
+                        FileUpload::make('previous_level_certificate_path')
+                            ->label('Justificatif de Niveau Précédent (Prévisualiser / Télécharger)')
+                            ->disk('public')
+                            ->directory('level_certificates')
+                            ->visibility('public')
+                            ->previewable(true)
+                            ->openable()
+                            ->downloadable()
+                            ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                            ->helperText('Cliquez sur les icônes ci-dessus pour ouvrir en plein écran ou télécharger le justificatif envoyé par l’étudiant.')
+                            ->columnSpanFull(),
+
+                        Select::make('previous_level_approval_status')
+                            ->label('Statut de validation du justificatif')
+                            ->options([
+                                'none'     => 'Non requis',
+                                'pending'  => 'En attente de vérification',
+                                'approved' => 'Validé ✓ (Paiement débloqué)',
+                                'rejected' => 'Refusé',
+                            ])
+                            ->default('none'),
+
+                        Textarea::make('previous_level_rejection_reason')
+                            ->label('Motif du refus (si refusé)')
+                            ->rows(2)
+                            ->placeholder('Expliquez pourquoi le document a été refusé...'),
                     ]),
 
                     Grid::make(2)->schema([

@@ -36,7 +36,7 @@ class PartnerUniversitySeeder extends Seeder
             ],
             [
                 'sigle' => 'UNICAMP',
-                'name' => 'Univ. Estadual de Campinas',
+                'name' => 'Universidade Estadual de Campinas',
                 'full_name' => 'Université d’État de Campinas',
                 'city' => 'Campinas',
                 'state' => 'São Paulo (SP)',
@@ -48,7 +48,7 @@ class PartnerUniversitySeeder extends Seeder
             ],
             [
                 'sigle' => 'UFRJ',
-                'name' => 'Univ. Federal do Rio de Janeiro',
+                'name' => 'Universidade Federal do Rio de Janeiro',
                 'full_name' => 'Université Fédérale de Rio de Janeiro',
                 'city' => 'Rio de Janeiro',
                 'state' => 'Rio de Janeiro (RJ)',
@@ -60,7 +60,7 @@ class PartnerUniversitySeeder extends Seeder
             ],
             [
                 'sigle' => 'UFMG',
-                'name' => 'Univ. Federal de Minas Gerais',
+                'name' => 'Universidade Federal de Minas Gerais',
                 'full_name' => 'Université Fédérale de Minas Gerais',
                 'city' => 'Belo Horizonte',
                 'state' => 'Minas Gerais (MG)',
@@ -72,7 +72,7 @@ class PartnerUniversitySeeder extends Seeder
             ],
             [
                 'sigle' => 'UFRGS',
-                'name' => 'Univ. Federal do Rio Grande do Sul',
+                'name' => 'Universidade Federal do Rio Grande do Sul',
                 'full_name' => 'Université Fédérale du Rio Grande do Sul',
                 'city' => 'Porto Alegre',
                 'state' => 'Rio Grande do Sul (RS)',

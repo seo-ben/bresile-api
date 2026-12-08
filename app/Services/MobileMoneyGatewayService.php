@@ -225,6 +225,9 @@ class MobileMoneyGatewayService
                             ]);
                         }
 
+                        // Confirmer définitivement la place réservée sur le cours
+                        CourseReservationService::confirmSeatOnPayment($enrollment);
+
                         // Générer le code d'attestation sécurisée (QR Code) automatiquement
                         if (empty($enrollment->certificate_code)) {
                             $enrollment->update([
@@ -235,6 +238,24 @@ class MobileMoneyGatewayService
                     }
                 }
             });
+
+            if (! $alreadyConfirmed) {
+                try {
+                    $student = User::with('profile')->find($payment->student_id);
+                    if ($student) {
+                        StudentNotificationService::notify(
+                            user: $student,
+                            type: 'payment_confirmed',
+                            title: "Paiement {$reference} validé !",
+                            body: "Votre paiement Mobile Money ({$reference}) de {$payment->amount} {$payment->currency} a été validé. Votre place est confirmée, votre attestation officielle (QR Code) est disponible et vos supports de cours sont débloqués.",
+                            actionTab: 'payments',
+                            tone: 'success',
+                            icon: 'fa-circle-check'
+                        );
+                    }
+                } catch (\Throwable) {
+                }
+            }
 
             return [
                 'found'            => true,
@@ -271,12 +292,32 @@ class MobileMoneyGatewayService
         }
 
         if ($gatewayStatus === 'rejected') {
+            $wasAlreadyFailed = $payment->status === 'failed';
             if ($payment->status !== 'confirmed') {
                 $payment->update([
                     'status'         => 'failed',
                     'failure_reason' => $rejectionReason ? mb_substr((string) $rejectionReason, 0, 250) : 'Paiement refusé par la passerelle.',
                     'gateway_name'   => $paymentMethod ? ('mobile_money_' . $paymentMethod) : ($payment->gateway_name ?: 'passerelle_mobile_money'),
                 ]);
+
+                if (! $wasAlreadyFailed) {
+                    try {
+                        $student = User::with('profile')->find($payment->student_id);
+                        if ($student) {
+                            $reasonText = $rejectionReason ? " Motif : {$rejectionReason}." : '';
+                            StudentNotificationService::notify(
+                                user: $student,
+                                type: 'payment_rejected',
+                                title: "Paiement {$reference} non validé",
+                                body: "Votre paiement Mobile Money ({$reference}) n’a pas été validé.{$reasonText} Vous pouvez consulter le motif et relancer le paiement depuis votre onglet Paiements.",
+                                actionTab: 'payments',
+                                tone: 'danger',
+                                icon: 'fa-circle-xmark'
+                            );
+                        }
+                    } catch (\Throwable) {
+                    }
+                }
             }
 
             return [

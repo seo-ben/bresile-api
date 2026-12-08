@@ -209,6 +209,20 @@ class AuthService
                 actorId: $user->id
             );
 
+            // 9b. Notification de bienvenue (In-App + E-mail)
+            try {
+                StudentNotificationService::notify(
+                    user: $user->load('profile'),
+                    type: 'welcome',
+                    title: 'Bienvenue sur votre Espace Étudiant !',
+                    body: 'Votre inscription a bien été enregistrée. Rendez-vous dans l’onglet « Mes Cours » pour sélectionner votre cours (dans votre université ou parmi nos suggestions) et débloquer le paiement.',
+                    actionTab: 'courses',
+                    tone: 'success',
+                    icon: 'fa-graduation-cap'
+                );
+            } catch (\Throwable) {
+            }
+
             $token = $user->createToken('student-auth-token')->plainTextToken;
 
             return [

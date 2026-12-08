@@ -20,10 +20,12 @@ class Enrollment extends Model
     {
         return [
             'total_amount' => 'decimal:2',
-            'enrolled_at'           => 'datetime',
-            'started_at'            => 'datetime',
-            'completed_at'          => 'datetime',
-            'certificate_issued_at' => 'datetime',
+            'enrolled_at'                   => 'datetime',
+            'started_at'                    => 'datetime',
+            'completed_at'                  => 'datetime',
+            'certificate_issued_at'         => 'datetime',
+            'course_selected_at'            => 'datetime',
+            'course_reservation_expires_at' => 'datetime',
         ];
     }
 
@@ -40,6 +42,11 @@ class Enrollment extends Model
     public function offer(): BelongsTo
     {
         return $this->belongsTo(LevelOffer::class, 'offer_id');
+    }
+
+    public function universityCourse(): BelongsTo
+    {
+        return $this->belongsTo(UniversityCourse::class, 'university_course_id');
     }
 
     public function paymentPlan(): BelongsTo

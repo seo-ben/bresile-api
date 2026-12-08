@@ -69,8 +69,10 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
+        \App\Services\CourseReservationService::releaseExpiredReservations();
+
         return $this->successResponse(
-            data: new UserResource($request->user()->load(['profile', 'enrollments.level', 'enrollments.city', 'enrollments.offer.paymentPlans', 'enrollments.installments', 'visaApplications.documents.file'])),
+            data: new UserResource($request->user()->load(['profile', 'enrollments.level', 'enrollments.city', 'enrollments.offer.paymentPlans', 'enrollments.universityCourse.university', 'enrollments.installments', 'visaApplications.documents.file'])),
             message: 'Profil utilisateur récupéré.'
         );
     }

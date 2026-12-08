@@ -147,12 +147,32 @@ class PaymentService
             );
         }
 
+        // Confirmer définitivement la place réservée sur le cours
+        CourseReservationService::confirmSeatOnPayment($enrollment);
+
         // Génération automatique du code de vérification sécurisé pour l'attestation d'inscription
         if (empty($enrollment->certificate_code)) {
             $enrollment->update([
                 'certificate_code'      => 'BE-CERT-' . now()->format('Y') . '-' . strtoupper(Str::random(8)),
                 'certificate_issued_at' => now(),
             ]);
+        }
+
+        // Notification In-App + E-mail de confirmation de paiement & déblocage attestation/cours
+        try {
+            $student = $enrollment->student?->load('profile');
+            if ($student) {
+                StudentNotificationService::notify(
+                    user: $student,
+                    type: 'payment_confirmed',
+                    title: 'Paiement confirmé — Attestation & Cours débloqués',
+                    body: "Votre paiement de {$payment->amount} {$payment->currency} a été validé avec succès. Votre place est définitivement confirmée, votre attestation officielle sécurisée (QR Code) est téléchargeable et vos supports de cours sont désormais accessibles.",
+                    actionTab: 'visa',
+                    tone: 'success',
+                    icon: 'fa-circle-check'
+                );
+            }
+        } catch (\Throwable) {
         }
     }
 }

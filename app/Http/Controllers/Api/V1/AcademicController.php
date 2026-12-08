@@ -118,6 +118,126 @@ class AcademicController extends Controller
         );
     }
 
+    /**
+     * Retourne les cours disponibles groupés entre :
+     * 1) Les cours de l'université ciblée par l'étudiant (university_courses)
+     * 2) Les cours suggérés d'autres universités ou régions disponibles (suggested_courses)
+     */
+    public function getUniversityCourses(Request $request): JsonResponse
+    {
+        $lang = $this->translator->resolveLocale($request);
+        $targetUni = trim((string) $request->query('university', ''));
+        $targetCity = trim((string) $request->query('city', ''));
+
+        if (\App\Models\UniversityCourse::count() === 0) {
+            (new \Database\Seeders\UniversityCourseSeeder())->run();
+        }
+
+        // Libérer les places dont le délai de paiement de 12h a expiré
+        \App\Services\CourseReservationService::releaseExpiredReservations();
+
+        $activeCurrency = \App\Services\CurrencyService::getActiveCurrency();
+
+        $allCourses = \App\Models\UniversityCourse::with(['university', 'level'])
+            ->withCount('enrollments')
+            ->where('is_active', true)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->map(function ($course) use ($lang, $activeCurrency) {
+                $srcCurr = $course->currency ?: 'EUR';
+                $price = \App\Services\CurrencyService::convert((float) $course->price, $srcCurr, $activeCurrency);
+
+                $i1 = $course->installment_1_amount !== null
+                    ? \App\Services\CurrencyService::convert((float) $course->installment_1_amount, $srcCurr, $activeCurrency)
+                    : null;
+                $i2 = $course->installment_2_amount !== null
+                    ? \App\Services\CurrencyService::convert((float) $course->installment_2_amount, $srcCurr, $activeCurrency)
+                    : null;
+                $i3 = $course->installment_3_amount !== null
+                    ? \App\Services\CurrencyService::convert((float) $course->installment_3_amount, $srcCurr, $activeCurrency)
+                    : null;
+
+                $title = $lang !== 'fr' ? $this->translator->translate($course->title, $lang) : $course->title;
+                $desc = ($course->description && $lang !== 'fr')
+                    ? $this->translator->translate($course->description, $lang)
+                    : ($course->description ?? '');
+                $duration = ($course->duration_label && $lang !== 'fr')
+                    ? $this->translator->translate($course->duration_label, $lang)
+                    : ($course->duration_label ?? '');
+
+                $maxSeats = $course->max_seats !== null ? (int) $course->max_seats : null;
+                $remainingSeats = $maxSeats !== null ? max(0, $maxSeats - (int) ($course->enrollments_count ?? 0)) : null;
+
+                return [
+                    'id'                   => $course->id,
+                    'title'                => $title,
+                    'cover_image_url'      => $course->cover_image_path ? asset('storage/' . ltrim((string) $course->cover_image_path, '/')) : null,
+                    'description'          => $desc,
+                    'region'               => $course->region ?: ($course->university?->city ?? 'Brésil'),
+                    'study_mode'           => $course->study_mode ?: 'all',
+                    'duration_label'       => $duration,
+                    'start_date'           => $course->start_date ? $course->start_date->format('d/m/Y') : null,
+                    'max_seats'            => $maxSeats,
+                    'remaining_seats'      => $remainingSeats,
+                    'price'                => round((float) $price, 2),
+                    'currency'             => $activeCurrency,
+                    'installment_1_amount' => $i1 !== null ? round((float) $i1, 2) : null,
+                    'installment_2_amount' => $i2 !== null ? round((float) $i2, 2) : null,
+                    'installment_3_amount' => $i3 !== null ? round((float) $i3, 2) : null,
+                    'level_id'             => $course->level_id,
+                    'level_code'           => $course->level?->code,
+                    'level_name'           => $course->level?->name ? ($lang !== 'fr' ? $this->translator->translate($course->level->name, $lang) : $course->level->name) : null,
+                    'university_id'        => $course->partner_university_id,
+                    'university_sigle'     => $course->university?->sigle ?? 'Brasil·É',
+                    'university_name'      => $course->university?->name ?? 'Brasil·É',
+                    'university_city'      => $course->university?->city ?? '',
+                    'university_state'     => $course->university?->state ?? '',
+                ];
+            });
+
+        $normalizedTarget = mb_strtolower($targetUni);
+        $normalizedCity = mb_strtolower($targetCity);
+        $hasSpecificUni = $normalizedTarget !== ''
+            && ! str_contains($normalizedTarget, 'non spécifi')
+            && ! str_contains($normalizedTarget, 'autre');
+
+        $universityCourses = [];
+        $suggestedCourses = [];
+
+        foreach ($allCourses as $c) {
+            $sigle = mb_strtolower((string) $c['university_sigle']);
+            $uName = mb_strtolower((string) $c['university_name']);
+            $uCity = mb_strtolower((string) $c['university_city']);
+            $cRegion = mb_strtolower((string) $c['region']);
+
+            $matchesUni = $hasSpecificUni && (
+                $sigle === $normalizedTarget
+                || str_contains($normalizedTarget, $sigle)
+                || str_contains($uName, $normalizedTarget)
+            );
+            $matchesCityFallback = ! $hasSpecificUni && $normalizedCity !== '' && (
+                str_contains($uCity, $normalizedCity) || str_contains($cRegion, $normalizedCity)
+            );
+
+            if ($matchesUni || $matchesCityFallback) {
+                $universityCourses[] = $c;
+            } else {
+                $suggestedCourses[] = $c;
+            }
+        }
+
+        return $this->successResponse(
+            data: [
+                'target_university'  => $targetUni,
+                'university_courses' => array_values($universityCourses),
+                'suggested_courses'  => array_values($suggestedCourses),
+                'all_courses'        => $allCourses->values(),
+            ],
+            message: 'Cours universitaires récupérés avec succès.'
+        );
+    }
+
     public function getRefundPolicies(Request $request): JsonResponse
     {
         $lang = $this->translator->resolveLocale($request);

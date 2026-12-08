@@ -32,26 +32,35 @@ class UserResource extends JsonResource
                         ?? LevelOffer::with('paymentPlans')->where('level_id', $enrollment->level_id)->first()
                         ?? LevelOffer::with('paymentPlans')->first();
 
+                    $selectedCourse = $enrollment->universityCourse
+                        ?? ($enrollment->university_course_id
+                            ? \App\Models\UniversityCourse::with('university')->find($enrollment->university_course_id)
+                            : null);
+
                     $rhythm = ($enrollment->rhythm === 'evening') ? 'evening' : 'day';
-                    $isEveningModulated = $rhythm === 'evening'
+                    $isEveningModulated = ! $selectedCourse
+                        && $rhythm === 'evening'
                         && $offer
                         && (bool) $offer->evening_enabled
                         && (float) ($offer->evening_base_price ?? 0) > 0;
 
-                    $rawDayPrice = (float) ($offer?->base_price ?? 500.00);
-                    $rawEveningPrice = ($offer && (bool) $offer->evening_enabled && (float) ($offer->evening_base_price ?? 0) > 0)
+                    $rawDayPrice = $selectedCourse
+                        ? (float) $selectedCourse->price
+                        : (float) ($offer?->base_price ?? 500.00);
+                    $rawEveningPrice = (! $selectedCourse && $offer && (bool) $offer->evening_enabled && (float) ($offer->evening_base_price ?? 0) > 0)
                         ? (float) $offer->evening_base_price
                         : null;
 
                     $basePrice = $isEveningModulated ? (float) $offer->evening_base_price : $rawDayPrice;
                     $rawServiceFee = (float) ($offer?->service_fee ?? 150.00);
-                    $offerCurrency = $offer?->currency ?? 'EUR';
+                    $offerCurrency = $selectedCourse ? ($selectedCourse->currency ?: 'EUR') : ($offer?->currency ?? 'EUR');
+                    $serviceCurrency = $offer?->currency ?? 'EUR';
                     $activeCurrency = \App\Services\CurrencyService::getActiveCurrency();
                     $currency = $activeCurrency ?: $offerCurrency;
 
                     // Vérifier si l'admin a défini des plans spécifiques sur l'offre
-                    $cashPlan = ! $isEveningModulated ? $offer?->paymentPlans?->firstWhere('installments_count', 1) : null;
-                    $splitPlan = ! $isEveningModulated ? $offer?->paymentPlans?->firstWhere('installments_count', '>', 1) : null;
+                    $cashPlan = (! $selectedCourse && ! $isEveningModulated) ? $offer?->paymentPlans?->firstWhere('installments_count', 1) : null;
+                    $splitPlan = (! $selectedCourse && ! $isEveningModulated) ? $offer?->paymentPlans?->firstWhere('installments_count', '>', 1) : null;
 
                     $rawTotalPrice = $cashPlan && (float) $cashPlan->total_amount > 0
                         ? (float) $cashPlan->total_amount
@@ -61,7 +70,7 @@ class UserResource extends JsonResource
                         ? (float) $splitPlan->total_amount
                         : $basePrice;
 
-                    $serviceFee = \App\Services\CurrencyService::convert($rawServiceFee, $offerCurrency, $currency);
+                    $serviceFee = \App\Services\CurrencyService::convert($rawServiceFee, $serviceCurrency, $currency);
                     $totalPrice = \App\Services\CurrencyService::convert($rawTotalPrice, $offerCurrency, $currency);
                     $splitTotal = \App\Services\CurrencyService::convert($rawSplitTotal, $offerCurrency, $currency);
                     $dayPrice = \App\Services\CurrencyService::convert($rawDayPrice, $offerCurrency, $currency);
@@ -116,12 +125,18 @@ class UserResource extends JsonResource
                         })->values();
                         $splitTotal = round((float) $installments->sum('amount'), 2);
                     } else {
-                        // Utiliser les 3 montants de tranches définis explicitement par l'admin sur l'offre (Jour ou Soir)
-                        $rawInst1 = $isEveningModulated ? ($offer->evening_installment_1_amount ?? 0) : ($offer->installment_1_amount ?? 0);
-                        $rawInst2 = $isEveningModulated ? ($offer->evening_installment_2_amount ?? 0) : ($offer->installment_2_amount ?? 0);
-                        $rawInst3 = $isEveningModulated ? ($offer->evening_installment_3_amount ?? 0) : ($offer->installment_3_amount ?? 0);
+                        // Utiliser les 3 montants de tranches définis explicitement sur le cours choisi ou sur l'offre
+                        $rawInst1 = $selectedCourse
+                            ? ($selectedCourse->installment_1_amount ?? 0)
+                            : ($isEveningModulated ? ($offer->evening_installment_1_amount ?? 0) : ($offer->installment_1_amount ?? 0));
+                        $rawInst2 = $selectedCourse
+                            ? ($selectedCourse->installment_2_amount ?? 0)
+                            : ($isEveningModulated ? ($offer->evening_installment_2_amount ?? 0) : ($offer->installment_2_amount ?? 0));
+                        $rawInst3 = $selectedCourse
+                            ? ($selectedCourse->installment_3_amount ?? 0)
+                            : ($isEveningModulated ? ($offer->evening_installment_3_amount ?? 0) : ($offer->installment_3_amount ?? 0));
 
-                        $hasAdminInstallments = $offer && (
+                        $hasAdminInstallments = ($selectedCourse || $offer) && (
                             (float) $rawInst1 > 0 ||
                             (float) $rawInst2 > 0 ||
                             (float) $rawInst3 > 0
@@ -200,6 +215,50 @@ class UserResource extends JsonResource
                         $enrollment->certificate_issued_at = now();
                     }
 
+                    $isPedagogicalUnlocked = $totalPaid > 0 || $enrollment->status === 'active';
+
+                    // Assiduité réelle depuis la table absences
+                    $absencesRows = \App\Models\Absence::where('enrollment_id', $enrollment->id)
+                        ->orderByDesc('absence_date')
+                        ->get();
+                    $totalAbsences = $absencesRows->count();
+                    $unjustifiedAbsences = $absencesRows->where('is_justified', false)->count();
+                    $unjustifiedMinutes = (int) $absencesRows->where('is_justified', false)->sum('minutes_absent');
+                    // Base standard d'un niveau : 12 semaines x 20h = 240h = 14400 min
+                    $attendanceRate = $unjustifiedMinutes > 0
+                        ? max(0, round(100 - (($unjustifiedMinutes / 14400) * 100), 1))
+                        : 100.0;
+
+                    // Notes réelles depuis la table exam_results
+                    $examRows = \App\Models\ExamResult::with('exam')
+                        ->where('enrollment_id', $enrollment->id)
+                        ->orderByDesc('id')
+                        ->get();
+                    $examsCount = $examRows->count();
+                    $averageScore = $examsCount > 0 ? round((float) $examRows->avg('score'), 2) : null;
+
+                    $rawCourseMaterials = ($selectedCourse && is_array($selectedCourse->materials)) ? $selectedCourse->materials : [];
+                    $formattedMaterials = $isPedagogicalUnlocked
+                        ? collect($rawCourseMaterials)->map(function ($m, $idx) {
+                            $filePath = $m['file_path'] ?? null;
+                            $extUrl = $m['external_url'] ?? null;
+                            $url = $filePath ? asset('storage/' . ltrim((string) $filePath, '/')) : $extUrl;
+                            return [
+                                'id'    => $idx + 1,
+                                'title' => $m['title'] ?? 'Support de cours',
+                                'type'  => $m['type'] ?? 'pdf',
+                                'url'   => $url,
+                            ];
+                        })->filter(fn ($m) => ! empty($m['url']))->values()->all()
+                        : [];
+
+                    $reservationExpiresAt = (! $isPedagogicalUnlocked && $selectedCourse && $enrollment->course_reservation_expires_at)
+                        ? \Illuminate\Support\Carbon::parse($enrollment->course_reservation_expires_at)
+                        : null;
+                    $reservationRemainingSeconds = ($reservationExpiresAt && $reservationExpiresAt->isFuture())
+                        ? (int) now()->diffInSeconds($reservationExpiresAt, false)
+                        : null;
+
                     return [
                         'id'                              => $enrollment->id,
                         'level_id'                        => $enrollment->level_id,
@@ -208,7 +267,9 @@ class UserResource extends JsonResource
                         'study_mode'                      => $enrollment->visa_type === 'visitor_visa' ? 'visitor_visa_brazil' : ($offer?->study_mode ?? 'in_person_brazil'),
                         'visa_type'                       => $enrollment->visa_type,
                         'study_purpose'                   => $enrollment->study_purpose,
-                        'previous_level_certificate_url'  => $enrollment->previous_level_certificate_path ? asset('storage/' . $enrollment->previous_level_certificate_path) : null,
+                        'previous_level_certificate_url'   => $enrollment->previous_level_certificate_path ? asset('storage/' . $enrollment->previous_level_certificate_path) : null,
+                        'previous_level_approval_status'   => $enrollment->previous_level_approval_status ?: 'none',
+                        'previous_level_rejection_reason'  => $enrollment->previous_level_rejection_reason,
                         'certificate_code'                => $enrollment->certificate_code,
                         'certificate_issued_at'           => $enrollment->certificate_issued_at ? date('d/m/Y', strtotime((string) $enrollment->certificate_issued_at)) : null,
                         'service_fee'                     => $serviceFee,
@@ -222,6 +283,63 @@ class UserResource extends JsonResource
                         'is_fully_paid'                   => $isFullyPaid,
                         'currency'                        => $currency,
                         'target_university'               => $enrollment->target_university ?? 'Non spécifiée',
+                        'target_university_name'          => (function () use ($enrollment) {
+                            $raw = trim((string) ($enrollment->target_university ?? ''));
+                            if ($raw === '' || str_contains(mb_strtolower($raw), 'non spécifi')) {
+                                return null;
+                            }
+                            $uni = \App\Models\PartnerUniversity::where('sigle', $raw)
+                                ->orWhere('name', $raw)
+                                ->first();
+                            return $uni?->name ?: $raw;
+                        })(),
+                        'has_selected_course'             => $selectedCourse !== null,
+                        'course_reservation_expires_at'   => $reservationExpiresAt?->toIso8601String(),
+                        'reservation_remaining_seconds'   => $reservationRemainingSeconds,
+                        'selected_course'                 => $selectedCourse ? [
+                            'id'               => $selectedCourse->id,
+                            'title'            => $lang !== 'fr' ? $translator->translate($selectedCourse->title, $lang) : $selectedCourse->title,
+                            'cover_image_url'  => $selectedCourse->cover_image_path ? asset('storage/' . ltrim((string) $selectedCourse->cover_image_path, '/')) : null,
+                            'description'      => ($selectedCourse->description && $lang !== 'fr') ? $translator->translate($selectedCourse->description, $lang) : ($selectedCourse->description ?? ''),
+                            'university_sigle' => $selectedCourse->university?->sigle ?? ($enrollment->target_university ?: 'Brasil·É'),
+                            'university_name'  => $selectedCourse->university?->name ?? 'Brasil·É',
+                            'region'           => $selectedCourse->region ?: ($selectedCourse->university?->city ?? 'Brésil'),
+                            'duration_label'   => ($selectedCourse->duration_label && $lang !== 'fr') ? $translator->translate($selectedCourse->duration_label, $lang) : ($selectedCourse->duration_label ?? ''),
+                            'start_date'            => $selectedCourse->start_date ? $selectedCourse->start_date->format('d/m/Y') : null,
+                            'max_seats'             => $selectedCourse->max_seats !== null ? (int) $selectedCourse->max_seats : null,
+                            'pedagogical_unlocked'  => $isPedagogicalUnlocked,
+                            'meeting_url'           => $isPedagogicalUnlocked ? ($selectedCourse->meeting_url ?: null) : null,
+                            'room_label'            => $selectedCourse->room_label ?: null,
+                            'schedule_days'         => $selectedCourse->schedule_days ?: null,
+                            'schedule_sessions'     => is_array($selectedCourse->schedule_sessions) ? $selectedCourse->schedule_sessions : [],
+                            'materials_count'       => count($rawCourseMaterials),
+                            'materials'             => $formattedMaterials,
+                            'price'                 => $totalPrice,
+                            'currency'              => $currency,
+                        ] : null,
+                        'attendance'                      => [
+                            'rate_percent'         => $attendanceRate,
+                            'total_absences'       => $totalAbsences,
+                            'unjustified_absences' => $unjustifiedAbsences,
+                            'recent_absences'      => $absencesRows->take(5)->map(fn ($a) => [
+                                'id'           => $a->id,
+                                'date'         => $a->absence_date ? date('d/m/Y', strtotime((string) $a->absence_date)) : null,
+                                'minutes'      => (int) $a->minutes_absent,
+                                'is_justified' => (bool) $a->is_justified,
+                                'note'         => $a->justification_note,
+                            ])->values(),
+                        ],
+                        'grades'                          => [
+                            'average_score' => $averageScore,
+                            'exams_count'   => $examsCount,
+                            'results'       => $examRows->map(fn ($r) => [
+                                'id'         => $r->id,
+                                'exam_title' => $r->exam?->title ?? 'Évaluation',
+                                'score'      => (float) $r->score,
+                                'comment'    => $r->comment,
+                                'date'       => $r->created_at?->format('d/m/Y'),
+                            ])->values(),
+                        ],
                         'city_name'                       => $enrollment->city?->name ?? 'Brasília',
                         'city_state'                      => $enrollment->city?->state_code ?? 'DF',
                         'status'                          => $enrollment->status ?? 'pending_payment',

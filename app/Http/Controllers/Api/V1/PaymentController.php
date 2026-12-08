@@ -93,6 +93,8 @@ class PaymentController extends Controller
             'purpose'        => 'nullable|string|in:service_fee,level_fee,final_settlement',
         ]);
 
+        \App\Services\CourseReservationService::releaseExpiredReservations();
+
         $user = $request->user();
         $enrollment = null;
 
@@ -108,6 +110,27 @@ class PaymentController extends Controller
 
         if (! $enrollment) {
             $enrollment = \App\Models\Enrollment::latest('id')->firstOrFail();
+        }
+
+        if (empty($enrollment->university_course_id)) {
+            return $this->errorResponse(
+                'Veuillez d’abord sélectionner un cours dans votre espace avant de procéder au paiement.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
+        }
+
+        if ($enrollment->previous_level_approval_status === 'pending') {
+            return $this->errorResponse(
+                'Votre justificatif de niveau précédent est en cours de vérification par l’école. Vous pourrez procéder au paiement dès sa validation.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
+        }
+
+        if ($enrollment->previous_level_approval_status === 'rejected') {
+            return $this->errorResponse(
+                'Votre justificatif de niveau précédent n’a pas été validé par l’école. Veuillez soumettre un nouveau document dans Mes Cours.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
         }
 
         $sessionData = $this->stripeService->createCheckoutSession(
@@ -157,6 +180,8 @@ class PaymentController extends Controller
             'frontend_origin' => 'nullable|string|max:255',
         ]);
 
+        \App\Services\CourseReservationService::releaseExpiredReservations();
+
         $user = $request->user()->load('profile');
         $enrollment = null;
 
@@ -170,6 +195,27 @@ class PaymentController extends Controller
         }
         if (! $enrollment) {
             return $this->errorResponse('Aucun dossier d’inscription trouvé pour cet étudiant.', Response::HTTP_NOT_FOUND);
+        }
+
+        if (empty($enrollment->university_course_id)) {
+            return $this->errorResponse(
+                'Veuillez d’abord sélectionner un cours dans votre espace avant de procéder au paiement.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
+        }
+
+        if ($enrollment->previous_level_approval_status === 'pending') {
+            return $this->errorResponse(
+                'Votre justificatif de niveau précédent est en cours de vérification par l’école. Vous pourrez procéder au paiement dès sa validation.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
+        }
+
+        if ($enrollment->previous_level_approval_status === 'rejected') {
+            return $this->errorResponse(
+                'Votre justificatif de niveau précédent n’a pas été validé par l’école. Veuillez soumettre un nouveau document dans Mes Cours.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
         }
 
         try {
