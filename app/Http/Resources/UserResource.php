@@ -360,6 +360,16 @@ class UserResource extends JsonResource
                             ->orderByDesc('id')
                             ->limit(5)
                             ->get()
+                            ->filter(function ($mp) use ($serviceFeePaid, $isFullyPaid) {
+                                // Ne plus afficher les tentatives abandonnées dont le poste est déjà réglé
+                                if ($mp->purpose === 'service_fee' && $serviceFeePaid) {
+                                    return false;
+                                }
+                                if ($mp->purpose !== 'service_fee' && $isFullyPaid) {
+                                    return false;
+                                }
+                                return true;
+                            })
                             ->map(fn ($mp) => [
                                 'id'               => $mp->id,
                                 'reference'        => $mp->gateway_reference,
