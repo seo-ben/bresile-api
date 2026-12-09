@@ -120,21 +120,23 @@ class PaymentService
 
     protected function applyPaymentToEnrollment(Payment $payment, Enrollment $enrollment, ?int $installmentId = null): void
     {
-        // Marquer la tranche correspondante comme payée
-        $installmentQuery = EnrollmentInstallment::where('enrollment_id', $enrollment->id)
-            ->where('status', 'pending');
+        // Marquer la tranche correspondante comme payée uniquement pour les frais de scolarité (pas pour service_fee)
+        if ($payment->purpose !== 'service_fee') {
+            $installmentQuery = EnrollmentInstallment::where('enrollment_id', $enrollment->id)
+                ->where('status', 'pending');
 
-        if ($installmentId) {
-            $installmentQuery->where('id', $installmentId);
-        }
+            if ($installmentId) {
+                $installmentQuery->where('id', $installmentId);
+            }
 
-        $installment = $installmentQuery->orderBy('installment_no')->first();
-        if ($installment) {
-            $installment->update([
-                'payment_id' => $payment->id,
-                'status'     => 'paid',
-                'paid_at'    => now(),
-            ]);
+            $installment = $installmentQuery->orderBy('installment_no')->first();
+            if ($installment) {
+                $installment->update([
+                    'payment_id' => $payment->id,
+                    'status'     => 'paid',
+                    'paid_at'    => now(),
+                ]);
+            }
         }
 
         // Si l'inscription était en attente de paiement, l'activer

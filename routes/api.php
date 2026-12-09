@@ -40,7 +40,7 @@ Route::prefix('v1')->group(function () {
     // Coordonnées pour virement bancaire
     Route::get('/payments/bank-accounts', [PaymentController::class, 'getBankAccounts']);
 
-    // Capture des numéros WhatsApp depuis le bandeau du site pour l'administration
+    // Capture des numéros WhatsApp depuis le bandeau du site pour l'école
     Route::post('/leads/whatsapp', [AcademicController::class, 'storeWhatsappLead']);
 
     // Identité du site (Logo, nom, slogan multilingue, email & téléphone)
@@ -88,7 +88,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/visa/initiate', [VisaController::class, 'initiate']);
         Route::post('/visa/declare-outcome', [VisaController::class, 'declareOutcome']);
 
-        // Demandes étudiantes à l'administration (avec pièces jointes et retours)
+        // Demandes étudiantes à l'école (avec pièces jointes et retours)
         Route::get('/student-requests', [StudentRequestController::class, 'index']);
         Route::post('/student-requests', [StudentRequestController::class, 'store']);
 
@@ -97,10 +97,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 
-        // Événements, participations, échanges & invitations
+        // Événements / Culture, participations, échanges & invitations
         Route::get('/my-events', [EventController::class, 'myEvents']);
         Route::post('/events/{id}/participate', [EventController::class, 'participate']);
         Route::post('/event-participations/{id}/messages', [EventController::class, 'sendMessage']);
         Route::post('/event-participations/{id}/verify-payment', [EventController::class, 'verifyParticipationPayment']);
+        Route::post('/event-participations/{id}/card-checkout', [EventController::class, 'createCardCheckout']);
+        Route::post('/event-participations/{id}/verify-card-checkout', [EventController::class, 'verifyCardCheckout']);
     });
 });

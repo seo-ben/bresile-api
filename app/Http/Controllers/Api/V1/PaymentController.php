@@ -140,7 +140,8 @@ class PaymentController extends Controller
             currency: $request->input('currency', 'EUR'),
             installmentId: $request->input('installment_id') ? (int) $request->input('installment_id') : null,
             description: $request->input('description', 'Scolarité Niveau A1'),
-            purpose: (string) $request->input('purpose', 'level_fee')
+            purpose: (string) $request->input('purpose', 'level_fee'),
+            serviceFeeAmount: (float) $request->input('service_fee_amount', 0)
         );
 
         return $this->successResponse(
@@ -172,12 +173,13 @@ class PaymentController extends Controller
     public function createMobileMoneySession(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'enrollment_id'   => 'nullable|integer',
-            'amount'          => 'required|numeric|min:0.5',
-            'currency'        => 'nullable|string|max:3',
-            'description'     => 'nullable|string|max:200',
-            'purpose'         => 'nullable|string|in:service_fee,level_fee,final_settlement',
-            'frontend_origin' => 'nullable|string|max:255',
+            'enrollment_id'      => 'nullable|integer',
+            'amount'             => 'required|numeric|min:0.5',
+            'service_fee_amount' => 'nullable|numeric|min:0',
+            'currency'           => 'nullable|string|max:3',
+            'description'        => 'nullable|string|max:200',
+            'purpose'            => 'nullable|string|in:service_fee,level_fee,final_settlement,combined_initial',
+            'frontend_origin'    => 'nullable|string|max:255',
         ]);
 
         \App\Services\CourseReservationService::releaseExpiredReservations();
@@ -226,7 +228,8 @@ class PaymentController extends Controller
                 currency: (string) ($validated['currency'] ?? 'EUR'),
                 title: (string) ($validated['description'] ?? 'Paiement Scolarité Brasil·É'),
                 purpose: (string) ($validated['purpose'] ?? 'level_fee'),
-                frontendOrigin: $validated['frontend_origin'] ?? null
+                frontendOrigin: $validated['frontend_origin'] ?? null,
+                serviceFeeAmount: (float) ($validated['service_fee_amount'] ?? 0)
             );
 
             return $this->successResponse(

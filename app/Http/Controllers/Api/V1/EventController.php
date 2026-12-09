@@ -37,12 +37,23 @@ class EventController extends Controller
             && $event->allow_exchange
             && in_array($participation->status, ['accepted', 'payment_sent', 'paid', 'invitation_sent'], true);
 
+        $canPayByCard = $participation
+            && $event->requires_invitation
+            && $price !== null
+            && $price > 0
+            && empty($participation->payment_link)
+            && (
+                in_array($participation->status, ['accepted', 'payment_sent'], true)
+                || ($participation->status === 'pending' && ! $event->allow_exchange)
+            );
+
         return [
             'id'                  => $event->id,
             'title'               => $lang !== 'fr' ? $this->translator->translate($event->title, $lang) : $event->title,
             'description'         => ($event->description && $lang !== 'fr') ? $this->translator->translate($event->description, $lang) : ($event->description ?? ''),
             'event_type'          => $event->event_type,
             'starts_at'           => $event->starts_at?->format('d/m/Y H:i'),
+            'starts_at_iso'       => $event->starts_at?->toIso8601String(),
             'location'            => $event->location,
             'meeting_url'         => ($event->event_type === 'online' && (! $event->requires_invitation || ($participation && in_array($participation->status, ['paid', 'invitation_sent', 'confirmed'], true))))
                 ? $event->meeting_url
@@ -58,6 +69,7 @@ class EventController extends Controller
                 'user_note'               => $participation->user_note,
                 'payment_link'            => $participation->payment_link,
                 'payment_reference'       => $participation->payment_reference,
+                'can_pay_by_card'         => $canPayByCard,
                 'paid_at'                 => $participation->paid_at?->format('d/m/Y H:i'),
                 'invitation_document_url' => $participation->invitation_document_path
                     ? asset('storage/' . ltrim($participation->invitation_document_path, '/'))
@@ -90,7 +102,7 @@ class EventController extends Controller
         }
 
         $events = Event::where('is_published', true)
-            ->orderBy('starts_at')
+            ->orderByDesc('starts_at')
             ->orderByDesc('id')
             ->get()
             ->map(fn (Event $e) => $this->formatEvent($e, $lang, $activeCurrency));
@@ -120,7 +132,7 @@ class EventController extends Controller
             ->keyBy('event_id');
 
         $events = Event::where('is_published', true)
-            ->orderBy('starts_at')
+            ->orderByDesc('starts_at')
             ->orderByDesc('id')
             ->get()
             ->map(fn (Event $e) => $this->formatEvent($e, $lang, $activeCurrency, $participations->get($e->id)));
@@ -317,6 +329,162 @@ class EventController extends Controller
             message: $gwStatus === 'paid'
                 ? 'Paiement confirmé ! Votre fiche d’invitation va être envoyée.'
                 : 'Statut du paiement vérifié.'
+        );
+    }
+
+    /**
+     * Crée une session de paiement par carte bancaire (Stripe Checkout) pour l'invitation d'un événement
+     * lorsque l'administrateur n'a pas fourni de lien de paiement externe.
+     */
+    public function createCardCheckout(int $participationId, Request $request): JsonResponse
+    {
+        $user = $request->user()->load('profile');
+        $participation = EventParticipation::with('event')
+            ->where('id', $participationId)
+            ->where('user_id', $user->id)
+            ->firstOrFail();
+
+        $event = $participation->event;
+        if (! $event || ! $event->requires_invitation || ! $event->invitation_price || (float) $event->invitation_price <= 0) {
+            return $this->errorResponse('Cet événement ne nécessite pas de paiement d’invitation.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if (in_array($participation->status, ['paid', 'invitation_sent'], true)) {
+            return $this->errorResponse('Cette invitation est déjà payée.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if (! empty($participation->payment_link)) {
+            return $this->successResponse(
+                data: ['checkout_url' => $participation->payment_link, 'mode' => 'admin_link'],
+                message: 'Un lien de paiement a été envoyé par l’école.'
+            );
+        }
+
+        $activeCurrency = CurrencyService::getActiveCurrency();
+        $srcCurr = $event->currency ?: 'EUR';
+        $amount = round((float) CurrencyService::convert((float) $event->invitation_price, $srcCurr, $activeCurrency), 2);
+
+        $stripeCurrency = strtolower($activeCurrency);
+        $isZeroDecimal = in_array($stripeCurrency, ['xof', 'bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga', 'pyg', 'rwf', 'ugx', 'vnd', 'vuv', 'xaf', 'xpf'], true);
+        $unitAmount = $isZeroDecimal ? (int) round($amount) : (int) round($amount * 100);
+
+        $origin = $request->headers->get('origin');
+        $defaultFrontend = app()->environment('production') ? 'https://bresile.wasmer.app' : 'http://127.0.0.1:5173';
+        $frontendUrl = rtrim($origin ?: env('FRONTEND_URL', $defaultFrontend), '/');
+
+        $successUrl = "{$frontendUrl}/portail?tab=events&event_payment=success&participation_id={$participation->id}&session_id={CHECKOUT_SESSION_ID}";
+        $cancelUrl = "{$frontendUrl}/portail?tab=events&event_payment=cancelled";
+
+        $stripeSecret = config('services.stripe.secret');
+        if ($stripeSecret) {
+            \Stripe\Stripe::setApiKey($stripeSecret);
+
+            $session = \Stripe\Checkout\Session::create([
+                'customer_email' => $user->email,
+                'line_items'     => [[
+                    'price_data' => [
+                        'currency'     => $stripeCurrency,
+                        'unit_amount'  => $unitAmount,
+                        'product_data' => [
+                            'name'        => "Brasil·É — Invitation : {$event->title}",
+                            'description' => "Participant : {$user->email}",
+                        ],
+                    ],
+                    'quantity'   => 1,
+                ]],
+                'mode'        => 'payment',
+                'success_url' => $successUrl,
+                'cancel_url'  => $cancelUrl,
+                'metadata'    => [
+                    'type'             => 'event_invitation',
+                    'user_id'          => (string) $user->id,
+                    'participation_id' => (string) $participation->id,
+                    'event_id'         => (string) $event->id,
+                ],
+            ]);
+
+            return $this->successResponse(
+                data: [
+                    'mode'         => 'live',
+                    'checkout_url' => $session->url,
+                    'session_id'   => $session->id,
+                ],
+                message: 'Session de paiement par carte prête.'
+            );
+        }
+
+        // Mode simulation si les clés ne sont pas configurées en local
+        $simId = 'sim_evt_' . bin2hex(random_bytes(6));
+        return $this->successResponse(
+            data: [
+                'mode'         => 'simulation',
+                'checkout_url' => "{$frontendUrl}/portail?tab=events&event_payment=success&participation_id={$participation->id}&session_id={$simId}",
+                'session_id'   => $simId,
+            ],
+            message: 'Session de paiement prête.'
+        );
+    }
+
+    /**
+     * Vérifie le retour de paiement par carte bancaire pour une invitation d'événement.
+     */
+    public function verifyCardCheckout(int $participationId, Request $request): JsonResponse
+    {
+        $request->validate([
+            'session_id' => ['required', 'string'],
+        ]);
+
+        $user = $request->user()->load('profile');
+        $participation = EventParticipation::with('event')
+            ->where('id', $participationId)
+            ->where('user_id', $user->id)
+            ->firstOrFail();
+
+        $sessionId = (string) $request->input('session_id');
+        $stripeSecret = config('services.stripe.secret');
+        $isPaid = false;
+        $ref = $sessionId;
+
+        if ($stripeSecret && ! str_starts_with($sessionId, 'sim_')) {
+            \Stripe\Stripe::setApiKey($stripeSecret);
+            $session = \Stripe\Checkout\Session::retrieve($sessionId);
+            if ($session->payment_status === 'paid') {
+                $isPaid = true;
+                $ref = (string) ($session->payment_intent ?: $session->id);
+            }
+        } else {
+            $isPaid = true;
+        }
+
+        if ($isPaid && ! in_array($participation->status, ['paid', 'invitation_sent'], true)) {
+            $participation->update([
+                'status'            => 'paid',
+                'paid_at'           => now(),
+                'payment_reference' => $ref,
+            ]);
+
+            try {
+                StudentNotificationService::notify(
+                    user: $user,
+                    type: 'event_paid',
+                    title: "Paiement confirmé — {$participation->event?->title}",
+                    body: "Votre paiement par carte bancaire pour l’invitation « {$participation->event?->title} » est confirmé. L’école va maintenant vous transmettre votre document d’invitation.",
+                    actionTab: 'events',
+                    tone: 'success',
+                    icon: 'fa-circle-check'
+                );
+            } catch (\Throwable) {
+            }
+        }
+
+        return $this->successResponse(
+            data: [
+                'paid'   => $isPaid,
+                'status' => $participation->status,
+            ],
+            message: $isPaid
+                ? 'Paiement confirmé ! Votre fiche d’invitation va être envoyée par l’école.'
+                : 'Le paiement n’est pas encore confirmé.'
         );
     }
 }

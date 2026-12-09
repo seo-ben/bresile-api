@@ -40,11 +40,16 @@ class MobileMoneyGatewayService
         string $currency,
         string $title,
         string $purpose = 'level_fee',
-        ?string $frontendOrigin = null
+        ?string $frontendOrigin = null,
+        float $serviceFeeAmount = 0.0
     ): array {
         // Conversion en entier FCFA (XOF), minimum 100 FCFA requis par la passerelle
         $convertedXof = CurrencyService::convert($amount, strtoupper($currency ?: 'EUR'), 'XOF');
         $amountFcfa = max(100, (int) round($convertedXof));
+        $serviceFeeFcfa = $serviceFeeAmount > 0
+            ? (int) round(CurrencyService::convert($serviceFeeAmount, strtoupper($currency ?: 'EUR'), 'XOF'))
+            : 0;
+        $isCombined = $serviceFeeFcfa > 0 && $amountFcfa > $serviceFeeFcfa;
 
         $origin = rtrim((string) ($frontendOrigin ?: config('app.frontend_url', 'https://bresile.wasmer.app')), '/');
         $returnUrl = $origin . '/portail?tab=payments&mm_return=1';
@@ -97,6 +102,7 @@ class MobileMoneyGatewayService
             'status'            => 'initiated',
             'gateway_name'      => 'passerelle_mobile_money',
             'gateway_reference' => $reference,
+            'failure_reason'    => $isCombined ? "COMBINED_SVC_XOF:{$serviceFeeFcfa}" : null,
         ]);
 
         return [
@@ -190,13 +196,55 @@ class MobileMoneyGatewayService
             $alreadyConfirmed = $payment->status === 'confirmed';
 
             DB::transaction(function () use ($payment, $alreadyConfirmed, $paymentMethod, $txnRef, $gatewayData) {
-                $payment->update([
-                    'status'                    => 'confirmed',
-                    'confirmed_at'              => $payment->confirmed_at ?: (! empty($gatewayData['paid_at']) ? $gatewayData['paid_at'] : now()),
-                    'failure_reason'            => null,
-                    'gateway_name'              => $paymentMethod ? ('mobile_money_' . $paymentMethod) : ($payment->gateway_name ?: 'passerelle_mobile_money'),
-                    'student_payment_reference' => $txnRef ?: $payment->student_payment_reference,
-                ]);
+                $confirmedAt = $payment->confirmed_at ?: (! empty($gatewayData['paid_at']) ? $gatewayData['paid_at'] : now());
+                $gatewayName = $paymentMethod ? ('mobile_money_' . $paymentMethod) : ($payment->gateway_name ?: 'passerelle_mobile_money');
+
+                // Vérifier si c'est un paiement combiné (Frais de service + Scolarité) -> scinder en 2 factures distinctes
+                $combinedSvcXof = 0;
+                if (! $alreadyConfirmed && is_string($payment->failure_reason) && str_starts_with($payment->failure_reason, 'COMBINED_SVC_XOF:')) {
+                    $combinedSvcXof = (int) str_replace('COMBINED_SVC_XOF:', '', $payment->failure_reason);
+                }
+
+                if ($combinedSvcXof > 0 && (float) $payment->amount > $combinedSvcXof) {
+                    $tuitionXof = round((float) $payment->amount - $combinedSvcXof, 2);
+
+                    // 1) Facture Scolarité (sur la ligne existante)
+                    $payment->update([
+                        'purpose'                   => 'level_fee',
+                        'amount'                    => $tuitionXof,
+                        'status'                    => 'confirmed',
+                        'confirmed_at'              => $confirmedAt,
+                        'failure_reason'            => null,
+                        'gateway_name'              => $gatewayName,
+                        'student_payment_reference' => $txnRef ?: $payment->student_payment_reference,
+                    ]);
+
+                    // 2) Facture Frais de service (ligne séparée dédiée)
+                    $svcRef = $payment->gateway_reference . '-SVC';
+                    if (! Payment::where('gateway_reference', $svcRef)->exists()) {
+                        Payment::create([
+                            'student_id'                => $payment->student_id,
+                            'enrollment_id'             => $payment->enrollment_id,
+                            'purpose'                   => 'service_fee',
+                            'method'                    => 'mobile_money',
+                            'amount'                    => $combinedSvcXof,
+                            'currency'                  => $payment->currency ?: 'XOF',
+                            'status'                    => 'confirmed',
+                            'confirmed_at'              => $confirmedAt,
+                            'gateway_name'              => $gatewayName,
+                            'gateway_reference'         => $svcRef,
+                            'student_payment_reference' => $txnRef ?: $payment->student_payment_reference,
+                        ]);
+                    }
+                } else {
+                    $payment->update([
+                        'status'                    => 'confirmed',
+                        'confirmed_at'              => $confirmedAt,
+                        'failure_reason'            => null,
+                        'gateway_name'              => $gatewayName,
+                        'student_payment_reference' => $txnRef ?: $payment->student_payment_reference,
+                    ]);
+                }
 
                 if (! $alreadyConfirmed && $payment->enrollment_id) {
                     $enrollment = Enrollment::find($payment->enrollment_id);
