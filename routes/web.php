@@ -2,9 +2,11 @@
 
 use App\Services\AdminLocaleService;
 use App\Services\CurrencyService;
+use App\Services\SiteSettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return view('welcome');
@@ -118,3 +120,49 @@ Route::get('/admin/switch-locale/{locale}', function (string $locale) {
     AdminLocaleService::setLocale($locale);
     return back();
 })->middleware(['web'])->name('admin.switch-locale');
+
+Route::get('/branding-logo', function () {
+    $settings = SiteSettingsService::get();
+    $dataUri = $settings['logo_data_uri'] ?? null;
+
+    if (is_string($dataUri) && preg_match('/^data:([^;]+);base64,(.+)$/s', $dataUri, $matches)) {
+        $binary = base64_decode($matches[2], true);
+        if ($binary !== false) {
+            return response($binary, 200, [
+                'Content-Type' => $matches[1],
+                'Cache-Control' => 'public, max-age=86400',
+                'Access-Control-Allow-Origin' => '*',
+            ]);
+        }
+    }
+
+    $logoPath = ltrim((string) ($settings['logo_path'] ?? ''), '/');
+    if ($logoPath !== '' && Storage::disk('public')->exists($logoPath)) {
+        $fullPath = Storage::disk('public')->path($logoPath);
+        return response()->file($fullPath, [
+            'Cache-Control' => 'public, max-age=86400',
+            'Access-Control-Allow-Origin' => '*',
+        ]);
+    }
+
+    return response()->file(public_path('logo.png'), [
+        'Cache-Control' => 'public, max-age=86400',
+        'Access-Control-Allow-Origin' => '*',
+    ]);
+})->name('branding.logo');
+
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+    if ($cleanPath === '' || str_contains($cleanPath, '..')) {
+        abort(404);
+    }
+
+    if (! Storage::disk('public')->exists($cleanPath)) {
+        abort(404);
+    }
+
+    return response()->file(Storage::disk('public')->path($cleanPath), [
+        'Cache-Control' => 'public, max-age=86400',
+        'Access-Control-Allow-Origin' => '*',
+    ]);
+})->where('path', '.*');

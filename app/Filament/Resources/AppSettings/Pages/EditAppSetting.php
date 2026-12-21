@@ -56,9 +56,15 @@ class EditAppSetting extends EditRecord
 
         if ($key === 'site.branding') {
             $existing = SiteSettingsService::get();
+            $logoPath = ($data['branding_logo_path'] ?? null) ?: null;
             $payload = array_merge($existing, [
                 'site_name'       => $data['branding_site_name'] ?? 'Brasil·É',
-                'logo_path'       => $data['branding_logo_path'] ?: null,
+                'logo_path'       => $logoPath,
+                'logo_data_uri'   => SiteSettingsService::resolveLogoDataUri(
+                    $logoPath,
+                    $existing['logo_path'] ?? null,
+                    $existing['logo_data_uri'] ?? null,
+                ),
                 'tagline_fr'      => $data['branding_tagline_fr'] ?? '',
                 'tagline_en'      => $data['branding_tagline_en'] ?? '',
                 'tagline_pt'      => $data['branding_tagline_pt'] ?? '',

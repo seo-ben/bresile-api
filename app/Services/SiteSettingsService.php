@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AppSetting;
+use Illuminate\Support\Facades\Storage;
 
 class SiteSettingsService
 {
@@ -16,6 +17,7 @@ class SiteSettingsService
             'tagline_en'      => 'PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL',
             'tagline_pt'      => 'ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL',
             'logo_path'       => null,
+            'logo_data_uri'   => null,
             'contact_email'        => 'contact@brasil-e.com',
             'contact_phone'        => '+55 61 99999-0000',
             'contact_address'      => 'Brasília, Distrito Federal — Brésil',
@@ -53,7 +55,13 @@ class SiteSettingsService
 
     public static function save(array $data): array
     {
-        $merged = array_merge(self::get(), $data);
+        $existing = self::get();
+        $merged = array_merge($existing, $data);
+        $merged['logo_data_uri'] = self::resolveLogoDataUri(
+            $merged['logo_path'] ?? null,
+            $existing['logo_path'] ?? null,
+            $existing['logo_data_uri'] ?? null,
+        );
 
         AppSetting::updateOrCreate(
             ['setting_key' => self::KEY],
@@ -67,9 +75,43 @@ class SiteSettingsService
         return $merged;
     }
 
+    public static function resolveLogoDataUri(?string $logoPath, ?string $previousPath = null, ?string $previousUri = null): ?string
+    {
+        if (empty($logoPath)) {
+            return null;
+        }
+
+        $relativePath = ltrim($logoPath, '/');
+        if (Storage::disk('public')->exists($relativePath)) {
+            $bytes = Storage::disk('public')->get($relativePath);
+            if ($bytes !== null && $bytes !== '') {
+                $ext = strtolower(pathinfo($relativePath, PATHINFO_EXTENSION));
+                $mime = match ($ext) {
+                    'svg'  => 'image/svg+xml',
+                    'png'  => 'image/png',
+                    'webp' => 'image/webp',
+                    'gif'  => 'image/gif',
+                    'jpg', 'jpeg' => 'image/jpeg',
+                    default => (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes) ?: 'image/png',
+                };
+
+                return 'data:' . $mime . ';base64,' . base64_encode($bytes);
+            }
+        }
+
+        if ($logoPath === $previousPath && ! empty($previousUri)) {
+            return $previousUri;
+        }
+
+        return null;
+    }
+
     public static function getLogoUrl(?array $settings = null): string
     {
         $settings = $settings ?? self::get();
+        if (! empty($settings['logo_data_uri'])) {
+            return url('/branding-logo') . '?v=' . substr(md5((string) $settings['logo_data_uri']), 0, 8);
+        }
         if (! empty($settings['logo_path'])) {
             return asset('storage/' . ltrim($settings['logo_path'], '/'));
         }
