@@ -1,0 +1,64 @@
+# Custom Anybuild definition for Brasil·É (Laravel + Filament).
+# Overrides the build-time `php` package mapping (`ubi:adwinying/php` in Anybuild 0.34.0)
+# with `mise:github:adwinying/php` because mise 2026.12+ removed the `ubi` backend.
+
+load("//anybuild:serve.bzl", "build")
+load("//anybuild/tools:laravel.bzl", "laravel_config", "laravel_serve")
+load("//anybuild/tools:php.bzl", "php_env", "php_ini_steps")
+
+config = laravel_config(
+    schema = 1,
+    node_package_manager = "npm",
+    node_version = "24",
+    npm_version = "11",
+    php_framework = "laravel",
+    php_version = "8.3.29",
+    phpix = True,
+    composer_enable = True,
+    composer_build_script = "post-autoload-dump",
+    php_public_dir = "public",
+)
+
+app = mount("app")
+assets = mount("assets")
+
+steps = (
+    [
+        use(
+            dep("mise:github:adwinying/php", config.php_version),
+            dep("composer"),
+            dep("node", config.node_version),
+            dep("npm", config.npm_version),
+        ),
+        workdir(app.path),
+    ] +
+    php_ini_steps(config, assets) +
+    [
+        env(COMPOSER_HOME = "/tmp", COMPOSER_FUND = "0", COMPOSER_ALLOW_SUPERUSER = "1"),
+        run(
+            "composer install --optimize-autoloader --ignore-platform-reqs --no-scripts --no-interaction",
+            inputs = ["composer.json", "composer.lock"] if file_exists("composer.lock") else ["composer.json"],
+            outputs = ["."],
+            group = "install",
+        ),
+        env(CI = "true", NPM_CONFIG_FUND = "false"),
+        run(
+            "npm install",
+            inputs = ["package.json"],
+            group = "install",
+        ),
+        copy(".", ignore = [".git", "node_modules", "vendor"]),
+        run("php artisan filament:assets", outputs = ["."], group = "build"),
+    ]
+)
+
+laravel_artifact = build(
+    steps = steps,
+    serve_deps = [dep("phpix", config.php_version), dep("bash")],
+    mounts = [app, assets],
+    env = php_env(config, assets),
+    app = app,
+    assets = assets,
+)
+
+laravel_serve(config, laravel_artifact, name = "bresileapi")
