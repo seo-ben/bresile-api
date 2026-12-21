@@ -19,12 +19,12 @@ class ListVisaApplications extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouveau Dossier Visa')
+                ->label(__('Nouveau Dossier Visa'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Nouveau Dossier de Visa Consulaire')
-                ->modalDescription('Rattachez un étudiant et son inscription pour le suivi du visa étudiant VITEM IV.')
-                ->modalSubmitActionLabel('Créer le Dossier Visa')
-                ->modalCancelActionLabel('Annuler')
+                ->modalHeading(__('Nouveau Dossier de Visa Consulaire'))
+                ->modalDescription(__('Rattachez un étudiant et son inscription pour le suivi du visa étudiant VITEM IV.'))
+                ->modalSubmitActionLabel(__('Créer le Dossier Visa'))
+                ->modalCancelActionLabel(__('Annuler'))
                 ->modalWidth('2xl')
                 ->createAnother(false),
         ];

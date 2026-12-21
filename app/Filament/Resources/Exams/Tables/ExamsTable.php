@@ -15,43 +15,43 @@ class ExamsTable
         return $table
             ->columns([
                 TextColumn::make('title')
-                    ->label('Épreuve / Examen')
+                    ->label(__('Épreuve / Examen'))
                     ->searchable()
                     ->weight('bold'),
 
                 TextColumn::make('level.name')
-                    ->label('Niveau CECRL')
+                    ->label(__('Niveau CECRL'))
                     ->badge()
                     ->color('primary')
                     ->sortable(),
 
                 TextColumn::make('classGroup.name')
-                    ->label('Promotion / Groupe')
+                    ->label(__('Promotion / Groupe'))
                     ->badge()
                     ->color('gray')
-                    ->placeholder('Toutes promotions')
+                    ->placeholder(__('Toutes promotions'))
                     ->sortable(),
 
                 TextColumn::make('exam_date')
-                    ->label('Date d’Examen')
+                    ->label(__('Date d’Examen'))
                     ->date('d/m/Y')
                     ->sortable(),
 
                 TextColumn::make('max_score')
-                    ->label('Barème')
+                    ->label(__('Barème'))
                     ->formatStateUsing(fn ($state) => "/ {$state}")
                     ->alignEnd(),
 
                 TextColumn::make('weight')
-                    ->label('Coeff.')
+                    ->label(__('Coeff.'))
                     ->alignEnd(),
             ])
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Modifier')
+                    ->label(__('Modifier'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading('Modifier l’Épreuve')
+                    ->modalHeading(__('Modifier l’Épreuve'))
                     ->modalWidth('2xl'),
             ])
             ->toolbarActions([

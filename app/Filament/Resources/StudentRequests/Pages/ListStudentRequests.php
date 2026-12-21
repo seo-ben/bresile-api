@@ -19,10 +19,10 @@ class ListStudentRequests extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouvelle Requête')
+                ->label(__('Nouvelle Requête'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Créer une Requête Étudiante')
-                ->modalDescription('Saisissez une demande particulière au nom d’un étudiant.')
+                ->modalHeading(__('Créer une Requête Étudiante'))
+                ->modalDescription(__('Saisissez une demande particulière au nom d’un étudiant.'))
                 ->modalWidth('3xl')
                 ->createAnother(false),
         ];

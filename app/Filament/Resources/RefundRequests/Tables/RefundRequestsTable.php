@@ -4,6 +4,7 @@ namespace App\Filament\Resources\RefundRequests\Tables;
 
 use App\Models\RefundRequest;
 use App\Services\CurrencyService;
+use App\Support\AdminPermissionRegistry;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -22,7 +23,7 @@ class RefundRequestsTable
         return $table
             ->columns([
                 TextColumn::make('student')
-                    ->label('Étudiant / Bénéficiaire')
+                    ->label(__('Étudiant / Bénéficiaire'))
                     ->state(function (RefundRequest $record): string {
                         $profile = $record->student?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -30,7 +31,7 @@ class RefundRequestsTable
                         }
                         return $record->student?->email ?? 'Candidat';
                     })
-                    ->description(fn (RefundRequest $record): string => $record->student?->email ?? '')
+                    ->description(fn (RefundRequest $record): string => AdminPermissionRegistry::currentHasCapability('view_student_contacts') ? ($record->student?->email ?? '') : '')
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->whereHas('student', function ($q) use ($search) {
                             $q->where('email', 'like', "%{$search}%")
@@ -43,12 +44,12 @@ class RefundRequestsTable
                     ->weight('bold'),
 
                 TextColumn::make('reason')
-                    ->label('Motif Légal')
+                    ->label(__('Motif Légal'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'visa_refusal' => 'Garantie Refus Consulaire (85%)',
-                        'student_withdrawal' => 'Désistement Volontaire',
-                        'school_cancellation' => 'Annulation École (100%)',
+                        'visa_refusal' => __('Garantie Refus Consulaire (85%)'),
+                        'student_withdrawal' => __('Désistement Volontaire'),
+                        'school_cancellation' => __('Annulation École (100%)'),
                         default => ucfirst($state),
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -58,7 +59,8 @@ class RefundRequestsTable
                     }),
 
                 TextColumn::make('total_paid_amount')
-                    ->label('Frais Versés')
+                    ->label(__('Frais Versés'))
+                    ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_financial_amounts'))
                     ->state(function (RefundRequest $record): string {
                         $baseCurrency = $record->currency ?? 'EUR';
                         $baseAmount = (float) $record->total_paid_amount;
@@ -67,13 +69,14 @@ class RefundRequestsTable
                     ->sortable(),
 
                 TextColumn::make('refund_percent')
-                    ->label('Taux Garanti')
+                    ->label(__('Taux Garanti'))
                     ->suffix('%')
                     ->badge()
                     ->color('info'),
 
                 TextColumn::make('refund_amount')
-                    ->label('Montant Restitué')
+                    ->label(__('Montant Restitué'))
+                    ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_financial_amounts'))
                     ->state(function (RefundRequest $record): string {
                         $baseCurrency = $record->currency ?? 'EUR';
                         $baseAmount = (float) $record->refund_amount;
@@ -89,13 +92,13 @@ class RefundRequestsTable
                     ->color('danger'),
 
                 TextColumn::make('status')
-                    ->label('Statut Trésorerie')
+                    ->label(__('Statut Trésorerie'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'paid' => 'Remboursement Effectué',
-                        'submitted' => 'Demande Soumise (À Payer)',
-                        'in_review' => 'En Vérification',
-                        'rejected' => 'Rejeté',
+                        'paid' => __('Remboursement Effectué'),
+                        'submitted' => __('Demande Soumise (À Payer)'),
+                        'in_review' => __('En Vérification'),
+                        'rejected' => __('Rejeté'),
                         default => ucfirst($state),
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -107,13 +110,13 @@ class RefundRequestsTable
                     }),
 
                 TextColumn::make('payout_reference')
-                    ->label('Réf. Virement Bancaire')
+                    ->label(__('Réf. Virement Bancaire'))
                     ->fontFamily('mono')
                     ->searchable()
                     ->toggleable(),
 
                 TextColumn::make('paid_at')
-                    ->label('Date Restitution')
+                    ->label(__('Date Restitution'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(),
@@ -122,23 +125,23 @@ class RefundRequestsTable
             ->recordAction(EditAction::class)
             ->filters([
                 SelectFilter::make('status')
-                    ->label('Filtrer par Statut')
+                    ->label(__('Filtrer par Statut'))
                     ->options([
-                        'submitted' => 'À Payer (En attente)',
-                        'paid' => 'Remboursé',
-                        'in_review' => 'En Examen',
+                        'submitted' => __('À Payer (En attente)'),
+                        'paid' => __('Remboursé'),
+                        'in_review' => __('En Examen'),
                     ]),
             ])
             ->recordActions([
                 Action::make('mark_as_paid')
-                    ->label('Confirmer Virement Restitution')
+                    ->label(__('Confirmer Virement Restitution'))
                     ->icon('heroicon-m-banknotes')
                     ->color('success')
-                    ->visible(fn (RefundRequest $record) => in_array($record->status, ['submitted', 'in_review', 'draft']))
+                    ->visible(fn (RefundRequest $record): bool => in_array($record->status, ['submitted', 'in_review', 'draft']) && AdminPermissionRegistry::currentHasCapability('validate_payments'))
                     ->form([
                         TextInput::make('payout_reference')
-                            ->label('Référence bancaire du virement émis')
-                            ->placeholder('Ex: VIR-REFUND-2026-9812')
+                            ->label(__('Référence bancaire du virement émis'))
+                            ->placeholder(__('Ex: VIR-REFUND-2026-9812'))
                             ->required(),
                     ])
                     ->action(function (RefundRequest $record, array $data) {
@@ -151,23 +154,23 @@ class RefundRequestsTable
                         ]);
 
                         Notification::make()
-                            ->title('Remboursement validé avec succès')
-                            ->body('Le virement des 85% garantis a été enregistré et le dossier clôturé.')
+                            ->title(__('Remboursement validé avec succès'))
+                            ->body(__('Le virement des 85% garantis a été enregistré et le dossier clôturé.'))
                             ->success()
                             ->send();
                     }),
                 EditAction::make()
-                    ->label('Gérer Dossier')
+                    ->label(__('Gérer Dossier'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading(fn (RefundRequest $record) => "Dossier de Remboursement — " . ($record->student?->profile ? trim("{$record->student->profile->first_name} {$record->student->profile->last_name}") : ($record->student?->email ?? 'Bénéficiaire')))
-                    ->modalDescription('Vérification et validation de la restitution consulaire 85%.')
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(fn (RefundRequest $record) => __('Dossier de Remboursement — :name', ['name' => $record->student?->profile ? trim("{$record->student->profile->first_name} {$record->student->profile->last_name}") : ($record->student?->email ?? __('Bénéficiaire'))]))
+                    ->modalDescription(__('Vérification et validation de la restitution consulaire 85%.'))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('2xl'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

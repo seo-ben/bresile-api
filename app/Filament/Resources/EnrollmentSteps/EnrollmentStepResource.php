@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\EnrollmentSteps;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\EnrollmentSteps\Pages\ListEnrollmentSteps;
 use App\Models\EnrollmentStep;
 use BackedEnum;
@@ -23,6 +26,9 @@ use Filament\Tables\Table;
 
 class EnrollmentStepResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = 'Configuration & CMS';
     protected static ?int $navigationSort = 4;
 
@@ -38,72 +44,72 @@ class EnrollmentStepResource extends Resource
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Bloc d’Étape du Schéma Architectural')
-                    ->description('Définissez le numéro, le titre, l’icône et les embranchements. Le schéma sur la page d’accueil se redessine et se traduit automatiquement (FR / EN / PT).')
+                Section::make(__('Bloc d’Étape du Schéma Architectural'))
+                    ->description(__('Définissez le numéro, le titre, l’icône et les embranchements. Le schéma sur la page d’accueil se redessine et se traduit automatiquement (FR / EN / PT).'))
                     ->schema([
                         Grid::make(3)->schema([
                             TextInput::make('position')
-                                ->label('Ordre / Numéro')
+                                ->label(__('Ordre / Numéro'))
                                 ->numeric()
                                 ->default(fn () => (int) EnrollmentStep::max('position') + 1)
                                 ->required(),
 
                             Select::make('icon')
-                                ->label('Icône')
+                                ->label(__('Icône'))
                                 ->options([
-                                    'file-signature' => '📝 Formulaire / Inscription',
-                                    'compass'        => '🧭 Parcours / Orientation',
-                                    'credit-card'    => '💳 Paiement / Carte',
-                                    'passport'       => '🛂 Visa / Consulat',
-                                    'plane-departure'=> '✈️ Voyage / Départ',
-                                    'graduation-cap' => '🎓 Diplôme / Université',
-                                    'shield-halved'  => '🛡️ Garantie 85 %',
-                                    'building-columns'=> '🏛️ Campus / École',
+                                    'file-signature' => __('📝 Formulaire / Inscription'),
+                                    'compass'        => __('🧭 Parcours / Orientation'),
+                                    'credit-card'    => __('💳 Paiement / Carte'),
+                                    'passport'       => __('🛂 Visa / Consulat'),
+                                    'plane-departure'=> __('✈️ Voyage / Départ'),
+                                    'graduation-cap' => __('🎓 Diplôme / Université'),
+                                    'shield-halved'  => __('🛡️ Garantie 85 %'),
+                                    'building-columns'=> __('🏛️ Campus / École'),
                                 ])
                                 ->default('file-signature')
                                 ->required(),
 
                             Select::make('accent_color')
-                                ->label('Couleur d’accent')
+                                ->label(__('Couleur d’accent'))
                                 ->options([
-                                    'navy'    => 'Bleu Marine (Institutionnel)',
-                                    'emerald' => 'Vert Émeraude (Brésil)',
-                                    'sky'     => 'Bleu Ciel',
-                                    'amber'   => 'Orange / Or',
+                                    'navy'    => __('Bleu Marine (Institutionnel)'),
+                                    'emerald' => __('Vert Émeraude (Brésil)'),
+                                    'sky'     => __('Bleu Ciel'),
+                                    'amber'   => __('Orange / Or'),
                                 ])
                                 ->default('emerald')
                                 ->required(),
                         ]),
 
                         TextInput::make('title')
-                            ->label('Titre de l’étape (en Français)')
-                            ->placeholder('Ex: Inscription & Dossier en Ligne')
+                            ->label(__('Titre de l’étape (en Français)'))
+                            ->placeholder(__('Ex: Inscription & Dossier en Ligne'))
                             ->required()
                             ->maxLength(160),
 
                         TextInput::make('subtitle')
-                            ->label('Description courte (en Français)')
-                            ->placeholder('Ex: Création de votre espace étudiant et choix du niveau CECRL.')
+                            ->label(__('Description courte (en Français)'))
+                            ->placeholder(__('Ex: Création de votre espace étudiant et choix du niveau CECRL.'))
                             ->maxLength(255),
 
                         Repeater::make('branches_json')
-                            ->label('Embranchements / Sous-options affichés sous le bloc (Optionnel)')
-                            ->addActionLabel('Ajouter une branche')
+                            ->label(__('Embranchements / Sous-options affichés sous le bloc (Optionnel)'))
+                            ->addActionLabel(__('Ajouter une branche'))
                             ->schema([
                                 Grid::make(3)->schema([
                                     TextInput::make('label')
-                                        ->label('Libellé de la branche')
-                                        ->placeholder('Ex: Visa Accordé → Arrivée au Brésil')
+                                        ->label(__('Libellé de la branche'))
+                                        ->placeholder(__('Ex: Visa Accordé → Arrivée au Brésil'))
                                         ->required()
                                         ->columnSpan(2),
 
                                     Select::make('tone')
-                                        ->label('Couleur pastille')
+                                        ->label(__('Couleur pastille'))
                                         ->options([
-                                            'emerald' => 'Vert (Succès / Brésil)',
-                                            'sky'     => 'Bleu (Information)',
-                                            'amber'   => 'Orange (Option)',
-                                            'rose'    => 'Rouge / Garantie 85%',
+                                            'emerald' => __('Vert (Succès / Brésil)'),
+                                            'sky'     => __('Bleu (Information)'),
+                                            'amber'   => __('Orange (Option)'),
+                                            'rose'    => __('Rouge / Garantie 85%'),
                                         ])
                                         ->default('emerald')
                                         ->required(),
@@ -113,7 +119,7 @@ class EnrollmentStepResource extends Resource
                             ->defaultItems(0),
 
                         Toggle::make('is_active')
-                            ->label('Afficher cette étape dans le schéma public')
+                            ->label(__('Afficher cette étape dans le schéma public'))
                             ->default(true)
                             ->required(),
                     ]),
@@ -129,40 +135,40 @@ class EnrollmentStepResource extends Resource
             ->defaultSort('position', 'asc')
             ->columns([
                 TextColumn::make('position')
-                    ->label('N°')
+                    ->label(__('N°'))
                     ->badge()
                     ->formatStateUsing(fn ($state): string => str_pad((string) $state, 2, '0', STR_PAD_LEFT))
                     ->color('primary')
                     ->sortable(),
 
                 TextColumn::make('title')
-                    ->label('Titre de l’Étape')
+                    ->label(__('Titre de l’Étape'))
                     ->weight('bold')
                     ->description(fn (EnrollmentStep $record): string => $record->subtitle ?? '')
                     ->searchable(),
 
                 TextColumn::make('branches_json')
-                    ->label('Branches')
-                    ->state(fn (EnrollmentStep $record): string => is_array($record->branches_json) && count($record->branches_json) > 0 ? count($record->branches_json) . ' branche(s)' : 'Directe')
+                    ->label(__('Branches'))
+                    ->state(fn (EnrollmentStep $record): string => is_array($record->branches_json) && count($record->branches_json) > 0 ? count($record->branches_json) . ' branche(s)' : __('Directe'))
                     ->badge()
                     ->color('info'),
 
                 IconColumn::make('is_active')
-                    ->label('Actif')
+                    ->label(__('Actif'))
                     ->boolean(),
             ])
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Modifier')
-                    ->modalHeading('Modifier l’Étape du Schéma')
-                    ->modalSubmitActionLabel('Enregistrer')
+                    ->label(__('Modifier'))
+                    ->modalHeading(__('Modifier l’Étape du Schéma'))
+                    ->modalSubmitActionLabel(__('Enregistrer'))
                     ->modalWidth('3xl'),
-                DeleteAction::make()->label('Supprimer'),
+                DeleteAction::make()->label(__('Supprimer')),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

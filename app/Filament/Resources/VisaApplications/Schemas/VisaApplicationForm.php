@@ -20,11 +20,11 @@ class VisaApplicationForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Candidat & Dossier d’Inscription')
-                    ->description('Sélectionnez l’étudiant et son inscription d’études au Brésil.')
+                Section::make(__('Candidat & Dossier d’Inscription'))
+                    ->description(__('Sélectionnez l’étudiant et son inscription d’études au Brésil.'))
                     ->schema([
                         Select::make('student_id')
-                            ->label('Étudiant / Demandeur de Visa')
+                            ->label(__('Étudiant / Demandeur de Visa'))
                             ->relationship('student', 'email')
                             ->getOptionLabelFromRecordUsing(function ($record): string {
                                 $profile = $record->profile;
@@ -38,12 +38,12 @@ class VisaApplicationForm
                             ->required(),
 
                         Select::make('enrollment_id')
-                            ->label('Dossier d’Inscription Associé')
+                            ->label(__('Dossier d’Inscription Associé'))
                             ->options(function () {
                                 return Enrollment::with(['student.profile', 'level', 'city'])
                                     ->get()
                                     ->mapWithKeys(function ($e) {
-                                        $name = $e->student?->profile ? trim("{$e->student->profile->first_name} {$e->student->profile->last_name}") : ($e->student?->email ?? "Candidat");
+                                        $name = $e->student?->profile ? trim("{$e->student->profile->first_name} {$e->student->profile->last_name}") : ($e->student?->email ?? __('Candidat'));
                                         $level = $e->level?->name ?? 'Niveau non défini';
                                         $city = $e->city?->name ?? 'Brésil';
                                         return [$e->id => "{$name} — {$level} ({$city})"];
@@ -51,44 +51,44 @@ class VisaApplicationForm
                             })
                             ->searchable()
                             ->preload()
-                            ->placeholder('Sélectionner l’inscription rattachée'),
+                            ->placeholder(__('Sélectionner l’inscription rattachée')),
                     ]),
 
-                Section::make('Suivi de la Procédure Consulaire (VITEM IV)')
-                    ->description('Mettez à jour le statut consulaire et la décision officielle.')
+                Section::make(__('Suivi de la Procédure Consulaire (VITEM IV)'))
+                    ->description(__('Mettez à jour le statut consulaire et la décision officielle.'))
                     ->schema([
                         Grid::make(2)->schema([
                             Select::make('status')
-                                ->label('Étape du Dossier')
+                                ->label(__('Étape du Dossier'))
                                 ->options([
-                                    'draft' => 'Constitution du dossier (Brouillon)',
-                                    'documents_issued' => 'Attestation officielle émise',
-                                    'submitted' => 'Déposé au Consulat du Brésil',
-                                    'in_review' => 'En cours d’instruction consulaire',
-                                    'more_info_needed' => 'Complément d’informations requis',
-                                    'closed' => 'Dossier Clôturé',
+                                    'draft' => __('Constitution du dossier (Brouillon)'),
+                                    'documents_issued' => __('Attestation officielle émise'),
+                                    'submitted' => __('Déposé au Consulat du Brésil'),
+                                    'in_review' => __('En cours d’instruction consulaire'),
+                                    'more_info_needed' => __('Complément d’informations requis'),
+                                    'closed' => __('Dossier Clôturé'),
                                 ])
                                 ->default('draft')
                                 ->required(),
 
                             Select::make('visa_outcome')
-                                ->label('Décision Consulaire Officielle')
+                                ->label(__('Décision Consulaire Officielle'))
                                 ->options([
-                                    'pending' => 'En attente de décision (En instruction)',
-                                    'granted' => 'Visa VITEM IV Accordé',
-                                    'refused' => 'Refus Consulaire (Garantie 85% éligible)',
+                                    'pending' => __('En attente de décision (En instruction)'),
+                                    'granted' => __('Visa VITEM IV Accordé'),
+                                    'refused' => __('Refus Consulaire (Garantie 85% éligible)'),
                                 ])
                                 ->default('pending')
                                 ->required(),
                         ]),
 
                         DateTimePicker::make('submitted_at')
-                            ->label('Date de dépôt au consulat')
-                            ->placeholder('jj/mm/aaaa --:--'),
+                            ->label(__('Date de dépôt au consulat'))
+                            ->placeholder(__('jj/mm/aaaa --:--')),
                     ]),
 
-                Section::make('Historique des Documents Officiels Envoyés')
-                    ->description('Liste de tous les documents déjà transmis à cet étudiant.')
+                Section::make(__('Historique des Documents Officiels Envoyés'))
+                    ->description(__('Liste de tous les documents déjà transmis à cet étudiant.'))
                     ->visible(fn (?VisaApplication $record): bool => $record !== null)
                     ->schema([
                         Placeholder::make('documents_history_list')
@@ -122,11 +122,11 @@ class VisaApplicationForm
                             }),
                     ]),
 
-                Section::make('Validation & Traçabilité Automatique')
-                    ->description('L’agent responsable et l’horodatage de la décision sont enregistrés automatiquement.')
+                Section::make(__('Validation & Traçabilité Automatique'))
+                    ->description(__('L’agent responsable et l’horodatage de la décision sont enregistrés automatiquement.'))
                     ->schema([
                         Placeholder::make('trace_info')
-                            ->label('Suivi Consulaire & Validation')
+                            ->label(__('Suivi Consulaire & Validation'))
                             ->content(function (?VisaApplication $record): string {
                                 if (! $record || $record->visa_outcome === 'pending') {
                                     return 'Dès qu’une décision consulaire est sélectionnée (Accordé ou Refusé), votre identité d’administrateur et l’heure exacte sont automatiquement enregistrées en arrière-plan.';
@@ -136,7 +136,7 @@ class VisaApplicationForm
                                     : ($record->reviewer?->email ?? 'Système');
                                 $date = $record->outcome_reported_at?->format('d/m/Y à H:i') ?? now()->format('d/m/Y à H:i');
                                 $decision = $record->visa_outcome === 'granted' ? 'Visa Accordé' : 'Refus Consulaire';
-                                return "Décision ({$decision}) enregistrée par {$reviewerName} le {$date}.";
+                                return __('Décision (:decision) enregistrée par :reviewer le :date.', ['decision' => $decision, 'reviewer' => $reviewerName, 'date' => $date]);
                             }),
                     ]),
             ]);

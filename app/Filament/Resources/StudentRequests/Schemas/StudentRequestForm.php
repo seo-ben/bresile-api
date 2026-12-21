@@ -23,10 +23,10 @@ class StudentRequestForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Candidat & Objet de la Demande')
+                Section::make(__('Candidat & Objet de la Demande'))
                     ->schema([
                         Select::make('student_id')
-                            ->label('Étudiant / Demandeur')
+                            ->label(__('Étudiant / Demandeur'))
                             ->relationship('student', 'email')
                             ->getOptionLabelFromRecordUsing(function ($record): string {
                                 $profile = $record->profile;
@@ -41,17 +41,17 @@ class StudentRequestForm
 
                         Grid::make(2)->schema([
                             Select::make('type')
-                                ->label('Type de Requête')
+                                ->label(__('Type de Requête'))
                                 ->options([
-                                    'a1_brazil' => 'Inscription Anticipée A1 Présentiel Brésil',
-                                    'offer_access' => 'Demande d’accès à une offre spéciale',
-                                    'city_change' => 'Changement de Ville d’Accueil',
-                                    'other' => 'Autre demande administrative',
+                                    'a1_brazil' => __('Inscription Anticipée A1 Présentiel Brésil'),
+                                    'offer_access' => __('Demande d’accès à une offre spéciale'),
+                                    'city_change' => __('Changement de Ville d’Accueil'),
+                                    'other' => __('Autre demande administrative'),
                                 ])
                                 ->required(),
 
                             Select::make('enrollment_id')
-                                ->label('Dossier d’Inscription Associé')
+                                ->label(__('Dossier d’Inscription Associé'))
                                 ->options(function () {
                                     return Enrollment::with(['student.profile', 'level', 'city'])
                                         ->get()
@@ -63,20 +63,20 @@ class StudentRequestForm
                                 })
                                 ->searchable()
                                 ->preload()
-                                ->placeholder('Sélectionner le dossier'),
+                                ->placeholder(__('Sélectionner le dossier')),
                         ]),
 
                         TextInput::make('subject')
-                            ->label('Objet de la Demande')
-                            ->placeholder('Ex: Demande de changement de ville vers São Paulo'),
+                            ->label(__('Objet de la Demande'))
+                            ->placeholder(__('Ex: Demande de changement de ville vers São Paulo')),
 
                         Textarea::make('message')
-                            ->label('Message détaillé de l’Étudiant')
+                            ->label(__('Message détaillé de l’Étudiant'))
                             ->rows(4)
                             ->columnSpanFull(),
 
                         Placeholder::make('student_attachment_link')
-                            ->label('Pièce Jointe envoyée par l’Étudiant')
+                            ->label(__('Pièce Jointe envoyée par l’Étudiant'))
                             ->visible(fn (?StudentRequest $record): bool => (bool) $record?->attachment_path)
                             ->content(function (?StudentRequest $record): HtmlString {
                                 $url = asset('storage/' . ltrim((string) $record?->attachment_path, '/'));
@@ -85,64 +85,64 @@ class StudentRequestForm
                             }),
                     ]),
 
-                Section::make('Détails de Mobilité & Villes')
+                Section::make(__('Détails de Mobilité & Villes'))
                     ->schema([
                         Grid::make(3)->schema([
                             Select::make('requested_study_mode')
-                                ->label('Modalité demandée')
+                                ->label(__('Modalité demandée'))
                                 ->options([
-                                    'in_person_brazil'    => 'Présentiel Brésil (VITEM IV)',
-                                    'visitor_visa_brazil' => 'Présentiel Brésil (Visa Visiteur)',
-                                    'remote_home_country' => 'En Ligne (Distance)',
+                                    'in_person_brazil'    => __('Présentiel Brésil (VITEM IV)'),
+                                    'visitor_visa_brazil' => __('Présentiel Brésil (Visa Visiteur)'),
+                                    'remote_home_country' => __('En Ligne (Distance)'),
                                 ])
-                                ->placeholder('Non applicable'),
+                                ->placeholder(__('Non applicable')),
 
                             Select::make('from_city_id')
-                                ->label('Ville d’origine')
+                                ->label(__('Ville d’origine'))
                                 ->options(BrazilCity::pluck('name', 'id'))
-                                ->placeholder('Ville actuelle'),
+                                ->placeholder(__('Ville actuelle')),
 
                             Select::make('to_city_id')
-                                ->label('Nouvelle Ville souhaitée')
+                                ->label(__('Nouvelle Ville souhaitée'))
                                 ->options(BrazilCity::pluck('name', 'id'))
-                                ->placeholder('Nouvelle ville'),
+                                ->placeholder(__('Nouvelle ville')),
                         ]),
                     ]),
 
-                Section::make('Instruction & Décision Pédagogique')
+                Section::make(__('Instruction & Décision Pédagogique'))
                     ->schema([
                         Select::make('status')
-                            ->label('Statut de la Requête')
+                            ->label(__('Statut de la Requête'))
                             ->options([
-                                'open' => 'En cours d’examen',
-                                'awaiting_student' => 'Attente retour étudiant',
-                                'approved' => 'Demande Approuvée',
-                                'rejected' => 'Demande Rejetée',
-                                'cancelled' => 'Annulée',
+                                'open' => __('En cours d’examen'),
+                                'awaiting_student' => __('Attente retour étudiant'),
+                                'approved' => __('Demande Approuvée'),
+                                'rejected' => __('Demande Rejetée'),
+                                'cancelled' => __('Annulée'),
                             ])
                             ->default('open')
                             ->required(),
 
                         Textarea::make('decision_note')
-                            ->label('Réponse / Retour de l’Administration à l’Étudiant')
-                            ->placeholder('Ex: Accordé suite à confirmation des places disponibles à Brasília.')
+                            ->label(__('Réponse / Retour de l’Administration à l’Étudiant'))
+                            ->placeholder(__('Ex: Accordé suite à confirmation des places disponibles à Brasília.'))
                             ->rows(4)
                             ->columnSpanFull(),
 
                         FileUpload::make('admin_attachment_path')
-                            ->label('Document de réponse à joindre pour l’Étudiant (Optionnel — PDF, JPG, PNG)')
+                            ->label(__('Document de réponse à joindre pour l’Étudiant (Optionnel — PDF, JPG, PNG)'))
                             ->disk('public')
                             ->directory('student_requests_replies')
                             ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                             ->maxSize(15360)
-                            ->helperText('Ce fichier apparaîtra directement sous votre réponse dans l’espace « Mes Demandes » de l’étudiant.'),
+                            ->helperText(__('Ce fichier apparaîtra directement sous votre réponse dans l’espace « Mes Demandes » de l’étudiant.')),
                     ]),
 
-                Section::make('Validation & Traçabilité Automatique')
-                    ->description('L’agent responsable et l’horodatage de la décision sont enregistrés automatiquement.')
+                Section::make(__('Validation & Traçabilité Automatique'))
+                    ->description(__('L’agent responsable et l’horodatage de la décision sont enregistrés automatiquement.'))
                     ->schema([
                         Placeholder::make('trace_info')
-                            ->label('Instruction Pédagogique')
+                            ->label(__('Instruction Pédagogique'))
                             ->content(function (?StudentRequest $record): string {
                                 if (! $record || ! in_array($record->status, ['approved', 'rejected', 'cancelled'])) {
                                     return 'Dès qu’une décision finale est prise (Approuvée ou Rejetée), votre identité d’administrateur et l’heure exacte sont enregistrées automatiquement en arrière-plan.';
@@ -151,7 +151,7 @@ class StudentRequestForm
                                     ? trim("{$record->resolvedBy->profile->first_name} {$record->resolvedBy->profile->last_name}")
                                     : ($record->resolvedBy?->email ?? 'Système');
                                 $date = $record->resolved_at?->format('d/m/Y à H:i') ?? now()->format('d/m/Y à H:i');
-                                return "Demande traitée par {$adminName} le {$date}.";
+                                return __('Demande traitée par :admin le :date.', ['admin' => $adminName, 'date' => $date]);
                             }),
                     ]),
             ]);

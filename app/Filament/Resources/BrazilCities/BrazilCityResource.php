@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\BrazilCities;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\BrazilCities\Pages\CreateBrazilCity;
 use App\Filament\Resources\BrazilCities\Pages\EditBrazilCity;
 use App\Filament\Resources\BrazilCities\Pages\ListBrazilCities;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class BrazilCityResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Configuration & CMS";
     protected static ?int $navigationSort = 2;
 

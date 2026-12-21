@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\LevelOffers;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\LevelOffers\Pages\CreateLevelOffer;
 use App\Filament\Resources\LevelOffers\Pages\EditLevelOffer;
 use App\Filament\Resources\LevelOffers\Pages\ListLevelOffers;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class LevelOfferResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Finances & Trésorerie";
     protected static ?int $navigationSort = 1;
 

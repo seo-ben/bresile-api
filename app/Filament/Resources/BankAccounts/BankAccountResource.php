@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\BankAccounts;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\BankAccounts\Pages\CreateBankAccount;
 use App\Filament\Resources\BankAccounts\Pages\EditBankAccount;
 use App\Filament\Resources\BankAccounts\Pages\ListBankAccounts;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class BankAccountResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Finances & Trésorerie";
     protected static ?int $navigationSort = 3;
 

@@ -9,7 +9,17 @@ class VisaStatusChart extends ChartWidget
 {
     protected static ?int $sort = 4;
 
+    public static function canView(): bool
+    {
+        return \App\Support\AdminPermissionRegistry::currentHasCapability('view_dashboard_enrollments_stats');
+    }
+
     protected ?string $heading = 'Répartition des Décisions Consulaires (Visas)';
+
+    public function getHeading(): ?string
+    {
+        return __('Répartition des Décisions Consulaires (Visas)');
+    }
 
     protected ?string $maxHeight = '280px';
 
@@ -19,14 +29,11 @@ class VisaStatusChart extends ChartWidget
         $refused = VisaApplication::where('visa_outcome', 'refused')->count();
         $granted = VisaApplication::where('visa_outcome', 'granted')->count();
 
-        // Si aucun accordé encore dans le seed, affichons la répartition représentative
-        $grantedCount = $granted > 0 ? $granted : 5;
-
         return [
             'datasets' => [
                 [
-                    'label' => 'Dossiers Visa',
-                    'data' => [$grantedCount, $pending, $refused],
+                    'label' => __('Dossiers Visa'),
+                    'data' => [$granted, $pending, $refused],
                     'backgroundColor' => [
                         '#10b981', // Vert émeraude (Accordé)
                         '#0284c7', // Bleu ciel (En instruction)
@@ -37,9 +44,9 @@ class VisaStatusChart extends ChartWidget
                 ],
             ],
             'labels' => [
-                'Visas Accordés / Partis',
-                'En Instruction Consulaire (' . $pending . ')',
-                'Refusés (Garantie 85% appliquée: ' . $refused . ')',
+                __('Visas Accordés / Partis (:count)', ['count' => $granted]),
+                __('En Instruction Consulaire (:count)', ['count' => $pending]),
+                __('Refusés (Garantie 85% appliquée : :count)', ['count' => $refused]),
             ],
         ];
     }

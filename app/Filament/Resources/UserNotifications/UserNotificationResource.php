@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\UserNotifications;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\UserNotifications\Pages\ListUserNotifications;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -21,6 +24,9 @@ use Filament\Tables\Table;
 
 class UserNotificationResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = 'Communication & Suivi';
     protected static ?int $navigationSort = 1;
 
@@ -36,11 +42,11 @@ class UserNotificationResource extends Resource
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Envoyer une Notification (Portail + E-mail)')
+                Section::make(__('Envoyer une Notification (Portail + E-mail)'))
                     ->schema([
                         Grid::make(2)->schema([
                             Select::make('user_id')
-                                ->label('Destinataire (Étudiant)')
+                                ->label(__('Destinataire (Étudiant)'))
                                 ->options(fn () => User::with('profile')
                                     ->where('role', 'student')
                                     ->orderByDesc('id')
@@ -52,13 +58,13 @@ class UserNotificationResource extends Resource
                                 ->required(),
 
                             Select::make('action_tab')
-                                ->label('Section ciblée dans le portail')
+                                ->label(__('Section ciblée dans le portail'))
                                 ->options([
-                                    'overview' => 'Mon Espace (Accueil)',
-                                    'courses'  => 'Mes Cours & Assiduité',
-                                    'payments' => 'Mes Paiements & Échéances',
-                                    'visa'     => 'Visa & Documents',
-                                    'requests' => 'Mes Demandes',
+                                    'overview' => __('Mon Espace (Accueil)'),
+                                    'courses'  => __('Mes Cours & Assiduité'),
+                                    'payments' => __('Mes Paiements & Échéances'),
+                                    'visa'     => __('Visa & Documents'),
+                                    'requests' => __('Mes Demandes'),
                                 ])
                                 ->default('overview')
                                 ->required(),
@@ -66,31 +72,31 @@ class UserNotificationResource extends Resource
 
                         Grid::make(2)->schema([
                             TextInput::make('title')
-                                ->label('Titre de la notification')
-                                ->placeholder('Ex: Votre document officiel est disponible')
+                                ->label(__('Titre de la notification'))
+                                ->placeholder(__('Ex: Votre document officiel est disponible'))
                                 ->maxLength(180)
                                 ->required(),
 
                             Select::make('tone')
-                                ->label('Type / Couleur')
+                                ->label(__('Type / Couleur'))
                                 ->options([
-                                    'info'    => 'Information (Bleu)',
-                                    'success' => 'Succès / Validation (Vert)',
-                                    'warning' => 'Alerte / Rappel (Orange)',
-                                    'danger'  => 'Important / Refus (Rouge)',
+                                    'info'    => __('Information (Bleu)'),
+                                    'success' => __('Succès / Validation (Vert)'),
+                                    'warning' => __('Alerte / Rappel (Orange)'),
+                                    'danger'  => __('Important / Refus (Rouge)'),
                                 ])
                                 ->default('info')
                                 ->required(),
                         ]),
 
                         Textarea::make('body')
-                            ->label('Message complet')
+                            ->label(__('Message complet'))
                             ->rows(4)
                             ->required()
                             ->columnSpanFull(),
 
                         Toggle::make('send_email_now')
-                            ->label('Envoyer également par e-mail')
+                            ->label(__('Envoyer également par e-mail'))
                             ->default(true),
                     ]),
             ]);
@@ -102,17 +108,17 @@ class UserNotificationResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('user.email')
-                    ->label('Étudiant')
+                    ->label(__('Étudiant'))
                     ->searchable()
                     ->weight('bold'),
 
                 TextColumn::make('title')
-                    ->label('Titre')
+                    ->label(__('Titre'))
                     ->searchable()
                     ->wrap(),
 
                 TextColumn::make('tone')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'success' => 'success',
@@ -122,20 +128,20 @@ class UserNotificationResource extends Resource
                     }),
 
                 IconColumn::make('email_sent')
-                    ->label('E-mail')
+                    ->label(__('E-mail'))
                     ->boolean(),
 
                 IconColumn::make('read_at')
-                    ->label('Lue')
+                    ->label(__('Lue'))
                     ->boolean(fn ($record): bool => $record->read_at !== null),
 
                 TextColumn::make('created_at')
-                    ->label('Date')
+                    ->label(__('Date'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->recordActions([
-                DeleteAction::make()->label('Supprimer'),
+                DeleteAction::make()->label(__('Supprimer')),
             ]);
     }
 

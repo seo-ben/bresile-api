@@ -17,7 +17,7 @@ class AbsencesTable
         return $table
             ->columns([
                 TextColumn::make('enrollment.student')
-                    ->label('Étudiant / Candidat')
+                    ->label(__('Étudiant / Candidat'))
                     ->state(function (Absence $record): string {
                         $profile = $record->enrollment?->student?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -29,22 +29,22 @@ class AbsencesTable
                     ->weight('bold'),
 
                 TextColumn::make('enrollment.level.name')
-                    ->label('Niveau')
+                    ->label(__('Niveau'))
                     ->badge()
                     ->color('primary'),
 
                 TextColumn::make('absence_date')
-                    ->label('Date d’Absence')
+                    ->label(__('Date d’Absence'))
                     ->date('d/m/Y')
                     ->sortable(),
 
                 TextColumn::make('minutes_absent')
-                    ->label('Volume Manqué')
+                    ->label(__('Volume Manqué'))
                     ->formatStateUsing(fn ($state) => "{$state} min (" . round($state / 60, 1) . "h)")
                     ->sortable(),
 
                 IconColumn::make('is_justified')
-                    ->label('Justifiée')
+                    ->label(__('Justifiée'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -52,17 +52,17 @@ class AbsencesTable
                     ->falseColor('danger'),
 
                 TextColumn::make('justification_note')
-                    ->label('Motif')
-                    ->placeholder('Aucun motif renseigné')
+                    ->label(__('Motif'))
+                    ->placeholder(__('Aucun motif renseigné'))
                     ->limit(35),
             ])
             ->defaultSort('absence_date', 'desc')
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Modifier')
+                    ->label(__('Modifier'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading('Modifier l’Absence')
+                    ->modalHeading(__('Modifier l’Absence'))
                     ->modalWidth('2xl'),
             ])
             ->toolbarActions([

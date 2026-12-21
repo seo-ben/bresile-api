@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\EmailTemplates;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\EmailTemplates\Pages\CreateEmailTemplate;
 use App\Filament\Resources\EmailTemplates\Pages\EditEmailTemplate;
 use App\Filament\Resources\EmailTemplates\Pages\ListEmailTemplates;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class EmailTemplateResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Configuration & CMS";
     protected static ?int $navigationSort = 4;
 

@@ -19,28 +19,28 @@ class LevelOfferForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Offre de Formation & Tarification')
-                    ->description('Définition du niveau de langue, de la modalité et du tarif applicable.')
+                Section::make(__('Offre de Formation & Tarification'))
+                    ->description(__('Définition du niveau de langue, de la modalité et du tarif applicable.'))
                     ->schema([
                         Grid::make(2)->schema([
                             Select::make('level_id')
-                                ->label('Niveau de Langue (CECRL)')
+                                ->label(__('Niveau de Langue (CECRL)'))
                                 ->relationship('level', 'name')
                                 ->required(),
 
                             Select::make('study_mode')
-                                ->label('Modalité d’Études')
+                                ->label(__('Modalité d’Études'))
                                 ->options([
-                                    'in_person_brazil'    => 'Présentiel Brésil (Visa VITEM IV)',
-                                    'visitor_visa_brazil' => 'Présentiel Brésil (Visa Visiteur)',
-                                    'remote_home_country' => 'En Ligne (Pays d’origine)',
+                                    'in_person_brazil'    => __('Présentiel Brésil (Visa VITEM IV)'),
+                                    'visitor_visa_brazil' => __('Présentiel Brésil (Visa Visiteur)'),
+                                    'remote_home_country' => __('En Ligne (Pays d’origine)'),
                                 ])
                                 ->required(),
                         ]),
 
                         Grid::make(3)->schema([
                             TextInput::make('service_fee')
-                                ->label('Frais de Service (Plateforme & Démarches)')
+                                ->label(__('Frais de Service (Plateforme & Démarches)'))
                                 ->numeric()
                                 ->default(150)
                                 ->live(onBlur: true)
@@ -48,18 +48,18 @@ class LevelOfferForm
                                 ->required(),
 
                             TextInput::make('base_price')
-                                ->label('Frais de Scolarité (Tarif Comptant)')
+                                ->label(__('Frais de Scolarité (Tarif Comptant)'))
                                 ->numeric()
                                 ->live(onBlur: true)
                                 ->helperText(fn ($get) => CurrencyService::getConversionHelper((float) $get('base_price'), $get('currency')))
                                 ->required(),
 
                             Select::make('currency')
-                                ->label('Devise de Facturation')
+                                ->label(__('Devise de Facturation'))
                                 ->options([
-                                    'EUR' => 'EUR (€) — Euro',
-                                    'XOF' => 'XOF (FCFA) — Franc CFA',
-                                    'BRL' => 'BRL (R$) — Real Brésilien',
+                                    'EUR' => __('EUR (€) — Euro'),
+                                    'XOF' => __('XOF (FCFA) — Franc CFA'),
+                                    'BRL' => __('BRL (R$) — Real Brésilien'),
                                 ])
                                 ->default('EUR')
                                 ->live()
@@ -68,79 +68,79 @@ class LevelOfferForm
 
                         Grid::make(3)->schema([
                             TextInput::make('installment_1_amount')
-                                ->label('Montant Tranche 1 (Mois 1)')
+                                ->label(__('Montant Tranche 1 (Mois 1)'))
                                 ->numeric()
-                                ->placeholder('Ex: 200')
+                                ->placeholder(__('Ex: 200'))
                                 ->live(onBlur: true)
-                                ->helperText(fn ($get) => $get('installment_1_amount') ? CurrencyService::getConversionHelper((float) $get('installment_1_amount'), $get('currency')) : 'Défini par l’administrateur')
+                                ->helperText(fn ($get) => $get('installment_1_amount') ? CurrencyService::getConversionHelper((float) $get('installment_1_amount'), $get('currency')) : __('Défini par l’administrateur'))
                                 ->required(),
 
                             TextInput::make('installment_2_amount')
-                                ->label('Montant Tranche 2 (Mois 2)')
+                                ->label(__('Montant Tranche 2 (Mois 2)'))
                                 ->numeric()
-                                ->placeholder('Ex: 150')
+                                ->placeholder(__('Ex: 150'))
                                 ->live(onBlur: true)
-                                ->helperText(fn ($get) => $get('installment_2_amount') ? CurrencyService::getConversionHelper((float) $get('installment_2_amount'), $get('currency')) : 'Défini par l’administrateur')
+                                ->helperText(fn ($get) => $get('installment_2_amount') ? CurrencyService::getConversionHelper((float) $get('installment_2_amount'), $get('currency')) : __('Défini par l’administrateur'))
                                 ->required(),
 
                             TextInput::make('installment_3_amount')
-                                ->label('Montant Tranche 3 (Mois 3)')
+                                ->label(__('Montant Tranche 3 (Mois 3)'))
                                 ->numeric()
-                                ->placeholder('Ex: 150')
+                                ->placeholder(__('Ex: 150'))
                                 ->live(onBlur: true)
-                                ->helperText(fn ($get) => $get('installment_3_amount') ? CurrencyService::getConversionHelper((float) $get('installment_3_amount'), $get('currency')) : 'Défini par l’administrateur')
+                                ->helperText(fn ($get) => $get('installment_3_amount') ? CurrencyService::getConversionHelper((float) $get('installment_3_amount'), $get('currency')) : __('Défini par l’administrateur'))
                                 ->required(),
                         ]),
 
-                        Section::make('Créneaux Horaires & Tarification Modulée (Cours du Soir)')
-                            ->description('Activez les cours du soir (en ligne ou présentiel) avec un tarif et des tranches modulés selon l’horaire.')
+                        Section::make(__('Créneaux Horaires & Tarification Modulée (Cours du Soir)'))
+                            ->description(__('Activez les cours du soir (en ligne ou présentiel) avec un tarif et des tranches modulés selon l’horaire.'))
                             ->schema([
                                 Grid::make(3)->schema([
                                     Toggle::make('evening_enabled')
-                                        ->label('Proposer les Cours du soir (tarif modulé)')
+                                        ->label(__('Proposer les Cours du soir (tarif modulé)'))
                                         ->default(false)
                                         ->live(),
 
                                     TextInput::make('day_schedule_label')
-                                        ->label('Horaire — Cours du jour')
-                                        ->placeholder('Ex: 09h00 – 13h00')
+                                        ->label(__('Horaire — Cours du jour'))
+                                        ->placeholder(__('Ex: 09h00 – 13h00'))
                                         ->maxLength(120),
 
                                     TextInput::make('evening_schedule_label')
-                                        ->label('Horaire — Cours du soir')
-                                        ->placeholder('Ex: 18h30 – 21h30')
+                                        ->label(__('Horaire — Cours du soir'))
+                                        ->placeholder(__('Ex: 18h30 – 21h30'))
                                         ->maxLength(120),
                                 ]),
 
                                 Grid::make(4)->schema([
                                     TextInput::make('evening_base_price')
-                                        ->label('Scolarité Cours du soir (Comptant)')
+                                        ->label(__('Scolarité Cours du soir (Comptant)'))
                                         ->numeric()
-                                        ->placeholder('Ex: 410')
+                                        ->placeholder(__('Ex: 410'))
                                         ->live(onBlur: true)
-                                        ->helperText(fn ($get) => $get('evening_base_price') ? CurrencyService::getConversionHelper((float) $get('evening_base_price'), $get('currency')) : 'Tarif modulé pour le créneau du soir')
+                                        ->helperText(fn ($get) => $get('evening_base_price') ? CurrencyService::getConversionHelper((float) $get('evening_base_price'), $get('currency')) : __('Tarif modulé pour le créneau du soir'))
                                         ->visible(fn ($get) => (bool) $get('evening_enabled')),
 
                                     TextInput::make('evening_installment_1_amount')
-                                        ->label('Soir — Tranche 1')
+                                        ->label(__('Soir — Tranche 1'))
                                         ->numeric()
-                                        ->placeholder('Ex: 150')
+                                        ->placeholder(__('Ex: 150'))
                                         ->live(onBlur: true)
                                         ->helperText(fn ($get) => $get('evening_installment_1_amount') ? CurrencyService::getConversionHelper((float) $get('evening_installment_1_amount'), $get('currency')) : '')
                                         ->visible(fn ($get) => (bool) $get('evening_enabled')),
 
                                     TextInput::make('evening_installment_2_amount')
-                                        ->label('Soir — Tranche 2')
+                                        ->label(__('Soir — Tranche 2'))
                                         ->numeric()
-                                        ->placeholder('Ex: 130')
+                                        ->placeholder(__('Ex: 130'))
                                         ->live(onBlur: true)
                                         ->helperText(fn ($get) => $get('evening_installment_2_amount') ? CurrencyService::getConversionHelper((float) $get('evening_installment_2_amount'), $get('currency')) : '')
                                         ->visible(fn ($get) => (bool) $get('evening_enabled')),
 
                                     TextInput::make('evening_installment_3_amount')
-                                        ->label('Soir — Tranche 3')
+                                        ->label(__('Soir — Tranche 3'))
                                         ->numeric()
-                                        ->placeholder('Ex: 130')
+                                        ->placeholder(__('Ex: 130'))
                                         ->live(onBlur: true)
                                         ->helperText(fn ($get) => $get('evening_installment_3_amount') ? CurrencyService::getConversionHelper((float) $get('evening_installment_3_amount'), $get('currency')) : '')
                                         ->visible(fn ($get) => (bool) $get('evening_enabled')),
@@ -149,37 +149,37 @@ class LevelOfferForm
 
                         Grid::make(2)->schema([
                             Select::make('prerequisite_level_id')
-                                ->label('Niveau Prérequis Requis')
+                                ->label(__('Niveau Prérequis Requis'))
                                 ->options(Level::pluck('name', 'id'))
-                                ->placeholder('Aucun prérequis'),
+                                ->placeholder(__('Aucun prérequis')),
 
                             Select::make('prerequisite_study_mode')
-                                ->label('Modalité Prérequise')
+                                ->label(__('Modalité Prérequise'))
                                 ->options([
-                                    'in_person_brazil' => 'Présentiel Brésil',
-                                    'remote_home_country' => 'En Ligne',
+                                    'in_person_brazil' => __('Présentiel Brésil'),
+                                    'remote_home_country' => __('En Ligne'),
                                 ])
-                                ->placeholder('Aucune modalité imposée'),
+                                ->placeholder(__('Aucune modalité imposée')),
                         ]),
 
                         Textarea::make('conditions_text')
-                            ->label('Conditions d’Accès & Notes Pédagogiques')
-                            ->placeholder('Ex: Nécessite validation du test de niveau initial.')
+                            ->label(__('Conditions d’Accès & Notes Pédagogiques'))
+                            ->placeholder(__('Ex: Nécessite validation du test de niveau initial.'))
                             ->columnSpanFull(),
 
                         Grid::make(3)->schema([
                             Toggle::make('is_available')
-                                ->label('Offre ouverte aux inscriptions')
+                                ->label(__('Offre ouverte aux inscriptions'))
                                 ->default(true)
                                 ->required(),
 
                             Toggle::make('allow_requests')
-                                ->label('Autoriser les dérogations spéciales')
+                                ->label(__('Autoriser les dérogations spéciales'))
                                 ->default(true)
                                 ->required(),
 
                             Toggle::make('is_active')
-                                ->label('Offre active dans le catalogue')
+                                ->label(__('Offre active dans le catalogue'))
                                 ->default(true)
                                 ->required(),
                         ]),

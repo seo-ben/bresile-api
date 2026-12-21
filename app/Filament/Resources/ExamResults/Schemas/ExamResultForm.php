@@ -21,15 +21,15 @@ class ExamResultForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Saisie de la Note d’Examen')
-                    ->description('Rattachez la note à une épreuve et à un étudiant.')
+                Section::make(__('Saisie de la Note d’Examen'))
+                    ->description(__('Rattachez la note à une épreuve et à un étudiant.'))
                     ->schema([
                         Select::make('exam_id')
-                            ->label('Épreuve / Examen')
+                            ->label(__('Épreuve / Examen'))
                             ->options(function () {
                                 return Exam::with('level')->get()->mapWithKeys(function ($e) {
                                     $lvl = $e->level?->name ?? 'Tous niveaux';
-                                    return [$e->id => "{$e->title} ({$lvl}) — Barème /{$e->max_score}"];
+                                    return [$e->id => __(':title (:level) — Barème /:max', ['title' => $e->title, 'level' => $lvl, 'max' => $e->max_score])];
                                 });
                             })
                             ->searchable()
@@ -37,7 +37,7 @@ class ExamResultForm
                             ->required(),
 
                         Select::make('enrollment_id')
-                            ->label('Étudiant / Candidat')
+                            ->label(__('Étudiant / Candidat'))
                             ->options(function () {
                                 return Enrollment::with(['student.profile', 'level', 'city'])
                                     ->get()
@@ -53,26 +53,26 @@ class ExamResultForm
 
                         Grid::make(2)->schema([
                             TextInput::make('score')
-                                ->label('Note Obtenue')
+                                ->label(__('Note Obtenue'))
                                 ->numeric()
-                                ->placeholder('Ex: 16.5')
+                                ->placeholder(__('Ex: 16.5'))
                                 ->required(fn ($get) => ! $get('is_absent')),
 
                             Toggle::make('is_absent')
-                                ->label('Étudiant Absent à l’épreuve')
+                                ->label(__('Étudiant Absent à l’épreuve'))
                                 ->live(),
                         ]),
 
                         Textarea::make('feedback')
-                            ->label('Appréciation / Commentaire pédagogique')
-                            ->placeholder('Ex: Excellente maîtrise de la grammaire et de l’expression orale.')
+                            ->label(__('Appréciation / Commentaire pédagogique'))
+                            ->placeholder(__('Ex: Excellente maîtrise de la grammaire et de l’expression orale.'))
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('Traçabilité Automatique')
+                Section::make(__('Traçabilité Automatique'))
                     ->schema([
                         Placeholder::make('trace')
-                            ->label('Enseignant Évaluateur')
+                            ->label(__('Enseignant Évaluateur'))
                             ->content(function (?ExamResult $record): string {
                                 if (! $record) {
                                     return 'Votre compte enseignant/correcteur et la date exacte sont enregistrés automatiquement en arrière-plan.';
@@ -81,7 +81,7 @@ class ExamResultForm
                                     ? trim("{$record->recordedBy->profile->first_name} {$record->recordedBy->profile->last_name}")
                                     : ($record->recordedBy?->email ?? 'Système');
                                 $date = $record->recorded_at?->format('d/m/Y à H:i') ?? '';
-                                return "Note enregistrée par {$author} le {$date}.";
+                                return __('Note enregistrée par :author le :date.', ['author' => $author, 'date' => $date]);
                             }),
                     ]),
             ]);

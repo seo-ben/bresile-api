@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\PartnerUniversities;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\PartnerUniversities\Pages\CreatePartnerUniversity;
 use App\Filament\Resources\PartnerUniversities\Pages\EditPartnerUniversity;
 use App\Filament\Resources\PartnerUniversities\Pages\ListPartnerUniversities;
@@ -15,6 +18,9 @@ use Filament\Tables\Table;
 
 class PartnerUniversityResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Configuration & CMS";
     protected static ?int $navigationSort = 3;
 

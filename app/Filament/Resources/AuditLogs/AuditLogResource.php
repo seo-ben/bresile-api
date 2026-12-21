@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\AuditLogs;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\AuditLogs\Pages\CreateAuditLog;
 use App\Filament\Resources\AuditLogs\Pages\EditAuditLog;
 use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class AuditLogResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Configuration & CMS";
     protected static ?int $navigationSort = 7;
 

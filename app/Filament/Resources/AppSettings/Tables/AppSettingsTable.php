@@ -15,14 +15,14 @@ class AppSettingsTable
         return $table
             ->columns([
                 TextColumn::make('setting_key')
-                    ->label('Clé de Configuration')
+                    ->label(__('Clé de Configuration'))
                     ->searchable()
                     ->sortable()
                     ->weight('bold')
                     ->fontFamily('mono'),
 
                 TextColumn::make('value_json')
-                    ->label('Valeur')
+                    ->label(__('Valeur'))
                     ->formatStateUsing(function ($state, $record): string {
                         $key = $record->setting_key ?? '';
                         if ($key === 'site.branding') {
@@ -34,9 +34,9 @@ class AppSettingsTable
                         }
                         if ($key === 'system.default_currency') {
                             return match (strtoupper(trim((string) $state, "\"' "))) {
-                                'XOF' => 'FCFA (XOF)',
-                                'BRL' => 'Real Brésilien (R$)',
-                                default => 'Euro (€)',
+                                'XOF' => __('FCFA (XOF)'),
+                                'BRL' => __('Real Brésilien (R$)'),
+                                default => __('Euro (€)'),
                             };
                         }
                         if ($key === 'bank_transfer.confirmation_delay_hours') {
@@ -52,23 +52,23 @@ class AppSettingsTable
                     ->color('primary'),
 
                 TextColumn::make('description')
-                    ->label('Description')
+                    ->label(__('Description'))
                     ->searchable()
                     ->wrap(),
 
                 TextColumn::make('updated_at')
-                    ->label('Dernière mise à jour')
+                    ->label(__('Dernière mise à jour'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(),
             ])
             ->defaultSort('setting_key', 'asc')
             ->recordActions([
-                EditAction::make()->label('Modifier'),
+                EditAction::make()->label(__('Modifier')),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

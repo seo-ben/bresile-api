@@ -18,27 +18,27 @@ class ClassGroupForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Identification & Programme de la Classe')
-                    ->description('Définissez le niveau d’études, la modalité et la ville d’accueil de cette promotion.')
+                Section::make(__('Identification & Programme de la Classe'))
+                    ->description(__('Définissez le niveau d’études, la modalité et la ville d’accueil de cette promotion.'))
                     ->schema([
                         TextInput::make('name')
-                            ->label('Intitulé de la Promotion / Classe')
-                            ->placeholder('Ex: Promo Brasília — A1 Intensif Mars 2026')
+                            ->label(__('Intitulé de la Promotion / Classe'))
+                            ->placeholder(__('Ex: Promo Brasília — A1 Intensif Mars 2026'))
                             ->required(),
 
                         Grid::make(2)->schema([
                             Select::make('level_id')
-                                ->label('Niveau de Langue (CECRL)')
+                                ->label(__('Niveau de Langue (CECRL)'))
                                 ->relationship('level', 'name')
                                 ->preload()
                                 ->required(),
 
                             Select::make('study_mode')
-                                ->label('Modalité d’Enseignement')
+                                ->label(__('Modalité d’Enseignement'))
                                 ->options([
-                                    'in_person_brazil'    => 'Présentiel Brésil (Visa VITEM IV)',
-                                    'visitor_visa_brazil' => 'Présentiel Brésil (Visa Visiteur)',
-                                    'remote_home_country' => 'En Ligne (Pays d’origine)',
+                                    'in_person_brazil'    => __('Présentiel Brésil (Visa VITEM IV)'),
+                                    'visitor_visa_brazil' => __('Présentiel Brésil (Visa Visiteur)'),
+                                    'remote_home_country' => __('En Ligne (Pays d’origine)'),
                                 ])
                                 ->default('in_person_brazil')
                                 ->required(),
@@ -46,27 +46,27 @@ class ClassGroupForm
 
                         Grid::make(2)->schema([
                             Select::make('brazil_city_id')
-                                ->label('Ville d’Accueil au Brésil')
+                                ->label(__('Ville d’Accueil au Brésil'))
                                 ->relationship('city', 'name')
-                                ->placeholder('Sélectionner une ville (ex: Brasília)')
+                                ->placeholder(__('Sélectionner une ville (ex: Brasília)'))
                                 ->preload(),
 
                             Select::make('rhythm')
-                                ->label('Rythme d’Apprentissage')
+                                ->label(__('Rythme d’Apprentissage'))
                                 ->options([
-                                    'day' => 'Cours de Jour (Intensif)',
-                                    'evening' => 'Cours du Soir (Régulier)',
+                                    'day' => __('Cours de Jour (Intensif)'),
+                                    'evening' => __('Cours du Soir (Régulier)'),
                                 ])
                                 ->default('day')
                                 ->required(),
                         ]),
                     ]),
 
-                Section::make('Enseignant & Calendrier Pédagogique')
-                    ->description('Affectation du professeur et dates des sessions de cours.')
+                Section::make(__('Enseignant & Calendrier Pédagogique'))
+                    ->description(__('Affectation du professeur et dates des sessions de cours.'))
                     ->schema([
                         Select::make('teacher_id')
-                            ->label('Professeur / Enseignant Référent')
+                            ->label(__('Professeur / Enseignant Référent'))
                             ->options(function () {
                                 return User::whereIn('role', ['teacher', 'admin'])
                                     ->get()
@@ -77,18 +77,18 @@ class ClassGroupForm
                             })
                             ->searchable()
                             ->preload()
-                            ->placeholder('Sélectionner un professeur certifié'),
+                            ->placeholder(__('Sélectionner un professeur certifié')),
 
                         Grid::make(2)->schema([
                             DatePicker::make('starts_on')
-                                ->label('Date de Début des Cours'),
+                                ->label(__('Date de Début des Cours')),
 
                             DatePicker::make('ends_on')
-                                ->label('Date de Fin de Session'),
+                                ->label(__('Date de Fin de Session')),
                         ]),
 
                         Toggle::make('is_active')
-                            ->label('Classe active (ouverte aux inscriptions)')
+                            ->label(__('Classe active (ouverte aux inscriptions)'))
                             ->default(true)
                             ->required(),
                     ]),

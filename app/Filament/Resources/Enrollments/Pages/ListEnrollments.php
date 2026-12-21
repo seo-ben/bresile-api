@@ -21,17 +21,17 @@ class ListEnrollments extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouvelle Inscription')
+                ->label(__('Nouvelle Inscription'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Nouvelle Inscription Étudiante')
-                ->modalDescription('Complétez les étapes pas-à-pas pour enregistrer le dossier.')
+                ->modalHeading(__('Nouvelle Inscription Étudiante'))
+                ->modalDescription(__('Complétez les étapes pas-à-pas pour enregistrer le dossier.'))
                 ->modalWidth('4xl')
-                ->modalSubmitActionLabel('Créer l’Inscription')
+                ->modalSubmitActionLabel(__('Créer l’Inscription'))
                 ->steps(EnrollmentForm::getSteps())
                 ->skippableSteps()
                 ->modifyWizardUsing(fn (Wizard $wizard) => $wizard
-                    ->nextAction(fn ($action) => $action->label('Suivant')->icon('heroicon-m-arrow-right'))
-                    ->previousAction(fn ($action) => $action->label('Précédent')->icon('heroicon-m-arrow-left'))
+                    ->nextAction(fn ($action) => $action->label(__('Suivant'))->icon('heroicon-m-arrow-right'))
+                    ->previousAction(fn ($action) => $action->label(__('Précédent'))->icon('heroicon-m-arrow-left'))
                 )
                 ->createAnother(false),
         ];

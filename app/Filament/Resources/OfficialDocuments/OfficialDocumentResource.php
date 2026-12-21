@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\OfficialDocuments;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\OfficialDocuments\Pages\ListOfficialDocuments;
 use App\Models\FileModel;
 use App\Models\VisaApplication;
@@ -25,6 +28,9 @@ use Illuminate\Support\Facades\Storage;
 
 class OfficialDocumentResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = 'Inscriptions & Visas';
     protected static ?int $navigationSort = 5;
 
@@ -40,11 +46,11 @@ class OfficialDocumentResource extends Resource
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Envoyer un Document Officiel à l’Étudiant')
-                    ->description('Le fichier téléversé apparaît immédiatement en téléchargement dans l’espace étudiant (Documents Officiels & Attestations).')
+                Section::make(__('Envoyer un Document Officiel à l’Étudiant'))
+                    ->description(__('Le fichier téléversé apparaît immédiatement en téléchargement dans l’espace étudiant (Documents Officiels & Attestations).'))
                     ->schema([
                         Select::make('visa_application_id')
-                            ->label('Étudiant / Dossier Associé')
+                            ->label(__('Étudiant / Dossier Associé'))
                             ->options(function () {
                                 return VisaApplication::with(['student.profile', 'enrollment.level'])
                                     ->latest('id')
@@ -65,13 +71,13 @@ class OfficialDocumentResource extends Resource
 
                         Grid::make(2)->schema([
                             Select::make('document_type')
-                                ->label('Type de Document Officiel')
+                                ->label(__('Type de Document Officiel'))
                                 ->options([
-                                    'attestation' => 'Attestation d’Inscription Provisoire / Officielle',
-                                    'contrat'     => 'Contrat & Garantie 85% de Remboursement',
-                                    'fiche'       => 'Fiche de Candidature Officielle',
-                                    'guide'       => 'Guide d’Installation & Visa au Brésil',
-                                    'autre'       => 'Autre document officiel personnalisé',
+                                    'attestation' => __('Attestation d’Inscription Provisoire / Officielle'),
+                                    'contrat'     => __('Contrat & Garantie 85% de Remboursement'),
+                                    'fiche'       => __('Fiche de Candidature Officielle'),
+                                    'guide'       => __('Guide d’Installation & Visa au Brésil'),
+                                    'autre'       => __('Autre document officiel personnalisé'),
                                 ])
                                 ->default('attestation')
                                 ->live()
@@ -89,20 +95,20 @@ class OfficialDocumentResource extends Resource
                                 ->dehydrated(false),
 
                             TextInput::make('title')
-                                ->label('Intitulé affiché à l’étudiant')
+                                ->label(__('Intitulé affiché à l’étudiant'))
                                 ->default('Attestation d’Inscription Officielle')
                                 ->required()
                                 ->maxLength(190),
                         ]),
 
                         FileUpload::make('uploaded_file_path')
-                            ->label('Fichier Officiel (PDF, JPG, PNG — max 15 Mo)')
+                            ->label(__('Fichier Officiel (PDF, JPG, PNG — max 15 Mo)'))
                             ->disk('public')
                             ->directory('official_documents')
                             ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                             ->maxSize(15360)
                             ->required(fn (string $operation): bool => $operation === 'create')
-                            ->helperText('Téléversez le document signé/tamponné. L’étudiant pourra le télécharger directement depuis son portail.'),
+                            ->helperText(__('Téléversez le document signé/tamponné. L’étudiant pourra le télécharger directement depuis son portail.')),
                     ]),
             ]);
     }
@@ -112,7 +118,7 @@ class OfficialDocumentResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('student')
-                    ->label('Étudiant Destinataire')
+                    ->label(__('Étudiant Destinataire'))
                     ->state(function (VisaDocument $record): string {
                         $student = $record->visaApplication?->student;
                         $profile = $student?->profile;
@@ -134,14 +140,14 @@ class OfficialDocumentResource extends Resource
                     ->weight('bold'),
 
                 TextColumn::make('title')
-                    ->label('Document Officiel')
+                    ->label(__('Document Officiel'))
                     ->badge()
                     ->color('primary')
                     ->searchable(),
 
                 TextColumn::make('file.original_name')
-                    ->label('Fichier Téléversé')
-                    ->state(fn (VisaDocument $record): string => $record->file?->original_name ?? 'Voir le fichier')
+                    ->label(__('Fichier Téléversé'))
+                    ->state(fn (VisaDocument $record): string => $record->file?->original_name ?? __('Voir le fichier'))
                     ->url(function (VisaDocument $record): ?string {
                         $path = $record->file?->storage_path;
                         return $path ? asset('storage/' . ltrim($path, '/')) : null;
@@ -150,17 +156,17 @@ class OfficialDocumentResource extends Resource
                     ->color('success'),
 
                 TextColumn::make('issued_at')
-                    ->label('Envoyé le')
+                    ->label(__('Envoyé le'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
             ->recordActions([
-                DeleteAction::make()->label('Supprimer'),
+                DeleteAction::make()->label(__('Supprimer')),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

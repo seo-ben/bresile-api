@@ -16,9 +16,9 @@ class ListUserNotifications extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Envoyer une Notification')
+                ->label(__('Envoyer une Notification'))
                 ->icon('heroicon-m-paper-airplane')
-                ->modalHeading('Nouvelle Notification Étudiant (App + E-mail)')
+                ->modalHeading(__('Nouvelle Notification Étudiant (App + E-mail)'))
                 ->modalWidth('2xl')
                 ->using(function (array $data) {
                     $user = User::with('profile')->findOrFail($data['user_id']);

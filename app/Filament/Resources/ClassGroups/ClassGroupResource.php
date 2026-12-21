@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\ClassGroups;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\ClassGroups\Pages\ListClassGroups;
 use App\Filament\Resources\ClassGroups\Schemas\ClassGroupForm;
 use App\Filament\Resources\ClassGroups\Tables\ClassGroupsTable;
@@ -15,6 +18,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class ClassGroupResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Pédagogie & Classes";
     protected static ?int $navigationSort = 3;
 

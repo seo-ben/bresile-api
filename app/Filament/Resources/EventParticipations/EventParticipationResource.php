@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\EventParticipations;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\EventParticipations\Pages\ListEventParticipations;
 use App\Models\EventMessage;
 use App\Models\EventParticipation;
@@ -9,6 +12,7 @@ use App\Services\CurrencyService;
 use App\Services\MobileMoneyGatewayService;
 use App\Services\SiteSettingsService;
 use App\Services\StudentNotificationService;
+use App\Support\AdminPermissionRegistry;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -26,6 +30,9 @@ use Illuminate\Support\HtmlString;
 
 class EventParticipationResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = 'Événements';
     protected static ?int $navigationSort = 2;
 
@@ -48,40 +55,41 @@ class EventParticipationResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('event.title')
-                    ->label('Événement')
+                    ->label(__('Événement'))
                     ->weight('bold')
                     ->wrap()
                     ->searchable(),
 
                 TextColumn::make('user.email')
-                    ->label('Utilisateur')
+                    ->label(__('Utilisateur'))
+                    ->formatStateUsing(fn (?string $state): string => AdminPermissionRegistry::currentHasCapability('view_student_contacts') ? ($state ?? '') : '•••@•••')
                     ->description(fn (EventParticipation $record): string => trim(
                         ($record->user?->profile?->first_name ?? '') . ' ' . ($record->user?->profile?->last_name ?? '')
                     ))
                     ->searchable(),
 
                 TextColumn::make('mode_badge')
-                    ->label('Mode')
+                    ->label(__('Mode'))
                     ->badge()
                     ->state(function (EventParticipation $record): string {
                         if (! $record->event?->requires_invitation) {
-                            return 'Sans invitation';
+                            return __('Sans invitation');
                         }
-                        return $record->event->allow_exchange ? '💬 Échange' : '⚡ Paiement direct';
+                        return $record->event->allow_exchange ? __('💬 Échange') : __('⚡ Paiement direct');
                     })
                     ->color(fn (EventParticipation $record): string => ! $record->event?->requires_invitation ? 'gray' : ($record->event->allow_exchange ? 'primary' : 'warning')),
 
                 TextColumn::make('status')
-                    ->label('Statut')
+                    ->label(__('Statut'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending'         => 'En attente',
-                        'accepted'        => 'Acceptée (Échange ouvert)',
-                        'payment_sent'    => 'Lien de paiement envoyé',
-                        'paid'            => 'Payé (À envoyer)',
-                        'invitation_sent' => 'Invitation envoyée ✓',
-                        'confirmed'       => 'Participation confirmée ✓',
-                        'rejected'        => 'Refusée',
+                        'pending'         => __('En attente'),
+                        'accepted'        => __('Acceptée (Échange ouvert)'),
+                        'payment_sent'    => __('Lien de paiement envoyé'),
+                        'paid'            => __('Payé (À envoyer)'),
+                        'invitation_sent' => __('Invitation envoyée ✓'),
+                        'confirmed'       => __('Participation confirmée ✓'),
+                        'rejected'        => __('Refusée'),
                         default           => $state,
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -96,40 +104,41 @@ class EventParticipationResource extends Resource
                     }),
 
                 TextColumn::make('payment_amount')
-                    ->label('Prix')
+                    ->label(__('Prix'))
+                    ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_financial_amounts'))
                     ->state(function (EventParticipation $record): string {
                         $amount = $record->payment_amount ?? $record->event?->invitation_price;
                         if (! $amount) {
-                            return 'Gratuit';
+                            return __('Gratuit');
                         }
                         return CurrencyService::formatInActiveCurrency((float) $amount, $record->payment_currency ?: ($record->event?->currency ?: 'EUR'));
                     }),
 
                 TextColumn::make('created_at')
-                    ->label('Date')
+                    ->label(__('Date'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('Statut')
+                    ->label(__('Statut'))
                     ->options([
-                        'pending'         => 'En attente',
-                        'accepted'        => 'Acceptée (Échange)',
-                        'payment_sent'    => 'Lien de paiement envoyé',
-                        'paid'            => 'Payé',
-                        'invitation_sent' => 'Invitation envoyée',
-                        'confirmed'       => 'Confirmée (Sans invitation)',
-                        'rejected'        => 'Refusée',
+                        'pending'         => __('En attente'),
+                        'accepted'        => __('Acceptée (Échange)'),
+                        'payment_sent'    => __('Lien de paiement envoyé'),
+                        'paid'            => __('Payé'),
+                        'invitation_sent' => __('Invitation envoyée'),
+                        'confirmed'       => __('Confirmée (Sans invitation)'),
+                        'rejected'        => __('Refusée'),
                     ]),
             ])
             ->recordActions([
                 // 1. Accepter la demande (uniquement quand Option Échange activée)
                 Action::make('accept_exchange')
-                    ->label('Accepter (Échange)')
+                    ->label(__('Accepter (Échange)'))
                     ->icon('heroicon-m-check-circle')
                     ->color('info')
-                    ->visible(fn (EventParticipation $record): bool => (bool) ($record->event?->requires_invitation && $record->event?->allow_exchange && $record->status === 'pending'))
+                    ->visible(fn (EventParticipation $record): bool => (bool) ($record->event?->requires_invitation && $record->event?->allow_exchange && $record->status === 'pending' && AdminPermissionRegistry::currentHasCapability('manage_events_chat')))
                     ->action(function (EventParticipation $record) {
                         $record->update(['status' => 'accepted']);
                         if ($record->user) {
@@ -143,20 +152,20 @@ class EventParticipationResource extends Resource
                                 icon: 'fa-comments'
                             );
                         }
-                        Notification::make()->title('Demande acceptée et discussion ouverte')->success()->send();
+                        Notification::make()->title(__('Demande acceptée et discussion ouverte'))->success()->send();
                     }),
 
                 // 2. Discuter / Échanger avec l'utilisateur (uniquement si Option Échange activée)
                 Action::make('chat')
-                    ->label('Échanger')
+                    ->label(__('Échanger'))
                     ->icon('heroicon-m-chat-bubble-left-right')
                     ->color('primary')
-                    ->visible(fn (EventParticipation $record): bool => (bool) ($record->event?->requires_invitation && $record->event?->allow_exchange && in_array($record->status, ['accepted', 'payment_sent', 'paid', 'invitation_sent'], true)))
-                    ->modalHeading(fn (EventParticipation $record) => "Discussion — {$record->event->title}")
+                    ->visible(fn (EventParticipation $record): bool => (bool) ($record->event?->requires_invitation && $record->event?->allow_exchange && in_array($record->status, ['accepted', 'payment_sent', 'paid', 'invitation_sent'], true) && AdminPermissionRegistry::currentHasCapability('manage_events_chat')))
+                    ->modalHeading(fn (EventParticipation $record) => __('Discussion — :title', ['title' => $record->event->title]))
                     ->modalWidth('2xl')
                     ->form([
                         Placeholder::make('history')
-                            ->label('Fil de discussion')
+                            ->label(__('Fil de discussion'))
                             ->content(function (EventParticipation $record): HtmlString {
                                 $msgs = $record->messages()->with('sender.profile')->get();
                                 if ($msgs->isEmpty()) {
@@ -177,7 +186,7 @@ class EventParticipationResource extends Resource
                                 return new HtmlString($html);
                             }),
                         Textarea::make('reply')
-                            ->label('Votre message à l’utilisateur')
+                            ->label(__('Votre message à l’utilisateur'))
                             ->rows(3)
                             ->required(),
                     ])
@@ -200,26 +209,27 @@ class EventParticipationResource extends Resource
                                 icon: 'fa-comments'
                             );
                         }
-                        Notification::make()->title('Message envoyé à l’utilisateur')->success()->send();
+                        Notification::make()->title(__('Message envoyé à l’utilisateur'))->success()->send();
                     }),
 
                 // 3. Envoyer le lien de paiement (Direct dès 'pending' si !allow_exchange, ou après 'accepted' si allow_exchange)
                 Action::make('send_payment_link')
-                    ->label('Envoyer Lien Paiement')
+                    ->label(__('Envoyer Lien Paiement'))
                     ->icon('heroicon-m-credit-card')
                     ->color('warning')
                     ->visible(fn (EventParticipation $record): bool => (bool) (
                         $record->event?->requires_invitation
                         && in_array($record->status, $record->event->allow_exchange ? ['accepted', 'payment_sent'] : ['pending', 'payment_sent'], true)
+                        && (AdminPermissionRegistry::currentHasCapability('manage_events_chat') || AdminPermissionRegistry::currentHasCapability('validate_payments'))
                     ))
-                    ->modalHeading('Envoyer le Lien de Paiement de l’Invitation')
+                    ->modalHeading(__('Envoyer le Lien de Paiement de l’Invitation'))
                     ->form([
                         Toggle::make('generate_gateway_link')
-                            ->label('Générer automatiquement un lien Mobile Money (Passerelle PAY-...)')
+                            ->label(__('Générer automatiquement un lien Mobile Money (Passerelle PAY-...)'))
                             ->default(true)
                             ->live(),
                         TextInput::make('custom_payment_link')
-                            ->label('OU Coller un lien de paiement personnalisé')
+                            ->label(__('OU Coller un lien de paiement personnalisé'))
                             ->url()
                             ->placeholder('https://...')
                             ->visible(fn ($get): bool => ! (bool) $get('generate_gateway_link'))
@@ -254,7 +264,7 @@ class EventParticipationResource extends Resource
                                 $paymentLink = (string) $json['data']['checkout_url'];
                                 $paymentRef = (string) ($json['data']['reference'] ?? '');
                             } else {
-                                Notification::make()->title('Erreur passerelle Mobile Money')->body($json['message'] ?? 'Vérifiez la clé API ou utilisez un lien personnalisé.')->danger()->send();
+                                Notification::make()->title(__('Erreur passerelle Mobile Money'))->body($json['message'] ?? __('Vérifiez la clé API ou utilisez un lien personnalisé.'))->danger()->send();
                                 return;
                             }
                         }
@@ -279,15 +289,16 @@ class EventParticipationResource extends Resource
                                 icon: 'fa-credit-card'
                             );
                         }
-                        Notification::make()->title('Lien de paiement envoyé à l’utilisateur')->success()->send();
+                        Notification::make()->title(__('Lien de paiement envoyé à l’utilisateur'))->success()->send();
                     }),
 
                 // 4. Confirmer le paiement manuellement si nécessaire
                 Action::make('mark_paid')
-                    ->label('Marquer Payé')
+                    ->label(__('Marquer Payé'))
                     ->icon('heroicon-m-banknotes')
                     ->color('success')
-                    ->visible(fn (EventParticipation $record): bool => $record->status === 'payment_sent')
+                    ->visible(fn (EventParticipation $record): bool => $record->status === 'payment_sent'
+                        && (AdminPermissionRegistry::currentHasCapability('validate_payments') || AdminPermissionRegistry::currentHasCapability('manage_events_chat')))
                     ->action(function (EventParticipation $record) {
                         $record->update([
                             'status'  => 'paid',
@@ -304,19 +315,19 @@ class EventParticipationResource extends Resource
                                 icon: 'fa-circle-check'
                             );
                         }
-                        Notification::make()->title('Paiement confirmé')->success()->send();
+                        Notification::make()->title(__('Paiement confirmé'))->success()->send();
                     }),
 
                 // 5. Envoyer la fiche / document d'invitation (PDF / Image)
                 Action::make('send_invitation_doc')
-                    ->label('Envoyer Invitation')
+                    ->label(__('Envoyer Invitation'))
                     ->icon('heroicon-m-document-arrow-up')
                     ->color('success')
-                    ->visible(fn (EventParticipation $record): bool => (bool) ($record->event?->requires_invitation && in_array($record->status, ['paid', 'invitation_sent'], true)))
-                    ->modalHeading('Envoyer le Document / Fiche d’Invitation')
+                    ->visible(fn (EventParticipation $record): bool => (bool) ($record->event?->requires_invitation && in_array($record->status, ['paid', 'invitation_sent'], true) && AdminPermissionRegistry::currentHasCapability('manage_events_chat')))
+                    ->modalHeading(__('Envoyer le Document / Fiche d’Invitation'))
                     ->form([
                         FileUpload::make('invitation_document_path')
-                            ->label('Fiche / Document d’Invitation (PDF, JPG, PNG)')
+                            ->label(__('Fiche / Document d’Invitation (PDF, JPG, PNG)'))
                             ->disk('public')
                             ->directory('event_invitations')
                             ->visibility('public')
@@ -324,7 +335,7 @@ class EventParticipationResource extends Resource
                             ->previewable(false)
                             ->required(),
                         Textarea::make('admin_note')
-                            ->label('Message d’accompagnement (Optionnel)')
+                            ->label(__('Message d’accompagnement (Optionnel)'))
                             ->rows(2),
                     ])
                     ->action(function (EventParticipation $record, array $data) {
@@ -346,7 +357,7 @@ class EventParticipationResource extends Resource
                                 icon: 'fa-file-pdf'
                             );
                         }
-                        Notification::make()->title('Document d’invitation envoyé à l’utilisateur')->success()->send();
+                        Notification::make()->title(__('Document d’invitation envoyé à l’utilisateur'))->success()->send();
                     }),
             ]);
     }

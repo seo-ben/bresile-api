@@ -18,7 +18,7 @@ class StudentRequestsTable
         return $table
             ->columns([
                 TextColumn::make('student')
-                    ->label('Étudiant / Demandeur')
+                    ->label(__('Étudiant / Demandeur'))
                     ->state(function (StudentRequest $record): string {
                         $profile = $record->student?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -39,12 +39,12 @@ class StudentRequestsTable
                     ->weight('bold'),
 
                 TextColumn::make('type')
-                    ->label('Nature de la Requête')
+                    ->label(__('Nature de la Requête'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'a1_brazil' => 'Inscription A1 Brésil',
-                        'city_change' => 'Changement de Ville',
-                        'offer_access' => 'Offre Spéciale',
+                        'a1_brazil' => __('Inscription A1 Brésil'),
+                        'city_change' => __('Changement de Ville'),
+                        'offer_access' => __('Offre Spéciale'),
                         default => ucfirst($state),
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -55,28 +55,28 @@ class StudentRequestsTable
                     }),
 
                 TextColumn::make('subject')
-                    ->label('Objet & Message')
+                    ->label(__('Objet & Message'))
                     ->default('—')
                     ->limit(40)
                     ->description(fn (StudentRequest $record): string => $record->message ? \Illuminate\Support\Str::limit($record->message, 65) : '')
                     ->searchable(),
 
                 TextColumn::make('attachment_path')
-                    ->label('Document Joint')
+                    ->label(__('Document Joint'))
                     ->formatStateUsing(fn (?string $state, StudentRequest $record): string => $state ? ($record->attachment_name ?: 'Voir pièce jointe') : '—')
                     ->url(fn (StudentRequest $record): ?string => $record->attachment_path ? asset('storage/' . ltrim($record->attachment_path, '/')) : null, shouldOpenInNewTab: true)
                     ->icon(fn (?string $state): ?string => $state ? 'heroicon-m-paper-clip' : null)
                     ->color(fn (?string $state): string => $state ? 'primary' : 'gray'),
 
                 TextColumn::make('status')
-                    ->label('Statut')
+                    ->label(__('Statut'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'open' => 'En Cours d’Examen',
-                        'approved' => 'Accordée',
-                        'rejected' => 'Refusée',
-                        'awaiting_student' => 'Attente Étudiant',
-                        'cancelled' => 'Annulée',
+                        'open' => __('En Cours d’Examen'),
+                        'approved' => __('Accordée'),
+                        'rejected' => __('Refusée'),
+                        'awaiting_student' => __('Attente Étudiant'),
+                        'cancelled' => __('Annulée'),
                         default => ucfirst($state),
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -87,7 +87,7 @@ class StudentRequestsTable
                     }),
 
                 TextColumn::make('created_at')
-                    ->label('Date de Dépôt')
+                    ->label(__('Date de Dépôt'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
@@ -95,32 +95,32 @@ class StudentRequestsTable
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Traiter Demande')
+                    ->label(__('Traiter Demande'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading('Traitement de la Requête Étudiante')
-                    ->modalDescription('Consultez et répondez à la demande de l’étudiant.')
-                    ->modalSubmitActionLabel('Enregistrer la Décision')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(__('Traitement de la Requête Étudiante'))
+                    ->modalDescription(__('Consultez et répondez à la demande de l’étudiant.'))
+                    ->modalSubmitActionLabel(__('Enregistrer la Décision'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('3xl'),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('Statut')
+                    ->label(__('Statut'))
                     ->options([
-                        'open' => 'En Cours',
-                        'approved' => 'Accordée',
-                        'rejected' => 'Refusée',
+                        'open' => __('En Cours'),
+                        'approved' => __('Accordée'),
+                        'rejected' => __('Refusée'),
                     ]),
                 SelectFilter::make('type')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->options([
-                        'a1_brazil' => 'A1 Brésil',
-                        'city_change' => 'Changement Ville',
+                        'a1_brazil' => __('A1 Brésil'),
+                        'city_change' => __('Changement Ville'),
                     ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

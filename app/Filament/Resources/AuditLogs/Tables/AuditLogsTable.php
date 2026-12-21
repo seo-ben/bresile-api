@@ -14,7 +14,7 @@ class AuditLogsTable
         return $table
             ->columns([
                 TextColumn::make('actor')
-                    ->label('Utilisateur / Auteur')
+                    ->label(__('Utilisateur / Auteur'))
                     ->state(function (AuditLog $record): string {
                         $profile = $record->actor?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -26,13 +26,13 @@ class AuditLogsTable
                     ->weight('bold'),
 
                 TextColumn::make('action')
-                    ->label('Action Réalisée')
+                    ->label(__('Action Réalisée'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'created' => 'Création',
-                        'updated' => 'Mise à jour',
-                        'deleted' => 'Suppression',
-                        'login' => 'Connexion',
+                        'created' => __('Création'),
+                        'updated' => __('Mise à jour'),
+                        'deleted' => __('Suppression'),
+                        'login' => __('Connexion'),
                         default => ucfirst($state),
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -43,18 +43,18 @@ class AuditLogsTable
                     }),
 
                 TextColumn::make('entity_type')
-                    ->label('Module / Entité')
+                    ->label(__('Module / Entité'))
                     ->badge()
                     ->formatStateUsing(fn ($state) => class_basename($state ?? 'Système'))
                     ->color('primary'),
 
                 TextColumn::make('ip_address')
-                    ->label('Adresse IP')
+                    ->label(__('Adresse IP'))
                     ->badge()
                     ->color('gray'),
 
                 TextColumn::make('created_at')
-                    ->label('Date & Heure')
+                    ->label(__('Date & Heure'))
                     ->dateTime('d/m/Y à H:i:s')
                     ->sortable(),
             ])
@@ -62,9 +62,9 @@ class AuditLogsTable
             ->recordAction(ViewAction::class)
             ->recordActions([
                 ViewAction::make()
-                    ->label('Détails')
+                    ->label(__('Détails'))
                     ->icon('heroicon-m-eye')
-                    ->modalHeading('Détails de l’Événement d’Audit')
+                    ->modalHeading(__('Détails de l’Événement d’Audit'))
                     ->modalWidth('3xl'),
             ]);
     }

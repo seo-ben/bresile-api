@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Tables;
 
 use App\Models\User;
+use App\Support\AdminPermissionRegistry;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -22,7 +23,7 @@ class UsersTable
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Utilisateur')
+                    ->label(__('Utilisateur'))
                     ->state(function (User $record): string {
                         $profile = $record->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -30,7 +31,7 @@ class UsersTable
                         }
                         return $record->email;
                     })
-                    ->description(fn (User $record): string => $record->email)
+                    ->description(fn (User $record): string => AdminPermissionRegistry::currentHasCapability('view_student_contacts') ? $record->email : '•••@•••')
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->where('email', 'like', "%{$search}%")
                             ->orWhereHas('profile', function ($qp) use ($search) {
@@ -41,33 +42,32 @@ class UsersTable
                     ->weight('bold'),
 
                 TextColumn::make('role')
-                    ->label('Rôle')
+                    ->label(__('Rôle'))
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'admin' => 'Administrateur',
-                        'teacher' => 'Professeur',
-                        'student' => 'Étudiant',
-                        default => ucfirst($state),
-                    })
+                    ->formatStateUsing(fn (string $state): string => AdminPermissionRegistry::roleLabel($state))
                     ->color(fn (string $state): string => match ($state) {
-                        'admin' => 'danger',
-                        'teacher' => 'info',
-                        'student' => 'success',
-                        default => 'gray',
+                        'admin'           => 'danger',
+                        'accountant'      => 'warning',
+                        'communication'   => 'primary',
+                        'project_manager' => 'info',
+                        'teacher'         => 'gray',
+                        'student'         => 'success',
+                        default           => 'gray',
                     }),
 
                 TextColumn::make('profile.phone')
-                    ->label('Téléphone')
+                    ->label(__('Téléphone'))
                     ->icon('heroicon-m-phone')
+                    ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_student_contacts'))
                     ->default('—'),
 
                 TextColumn::make('status')
-                    ->label('Statut Compte')
+                    ->label(__('Statut Compte'))
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
-                        'active' => 'Actif',
-                        'pending' => 'En attente',
-                        'suspended' => 'Suspendu',
+                        'active' => __('Actif'),
+                        'pending' => __('En attente'),
+                        'suspended' => __('Suspendu'),
                         default => ucfirst($state ?? 'Actif'),
                     })
                     ->color(fn (?string $state): string => match ($state) {
@@ -78,31 +78,34 @@ class UsersTable
                     }),
 
                 TextColumn::make('last_login_at')
-                    ->label('Dernière Connexion')
+                    ->label(__('Dernière Connexion'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
-                    ->placeholder('Jamais connecté')
+                    ->placeholder(__('Jamais connecté'))
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
             ->recordAction(ViewAction::class)
             ->filters([
                 SelectFilter::make('role')
-                    ->label('Filtrer par Rôle')
+                    ->label(__('Filtrer par Rôle'))
                     ->options([
-                        'student' => 'Étudiants',
-                        'teacher' => 'Professeurs',
-                        'admin' => 'Administrateurs',
+                        'student'         => __('Étudiants'),
+                        'teacher'         => __('Professeurs'),
+                        'accountant'      => __('Comptables'),
+                        'communication'   => __('Communication'),
+                        'project_manager' => __('Gestionnaires de projets'),
+                        'admin'           => __('Administrateurs'),
                     ]),
                 TrashedFilter::make(),
             ])
             ->recordActions([
                 ViewAction::make()
-                    ->label('Détails')
+                    ->label(__('Détails'))
                     ->icon('heroicon-m-eye')
                     ->color('info')
-                    ->modalHeading(fn (User $record) => "Détail de l’Inscription — " . ($record->profile ? trim("{$record->profile->first_name} {$record->profile->last_name}") : $record->email))
-                    ->modalDescription('Fiche récapitulative complète de l’étudiant et de son dossier de mobilité au Brésil.')
+                    ->modalHeading(fn (User $record) => __('Détail de l’Inscription — :name', ['name' => $record->profile ? trim("{$record->profile->first_name} {$record->profile->last_name}") : $record->email]))
+                    ->modalDescription(__('Fiche récapitulative complète de l’étudiant et de son dossier de mobilité au Brésil.'))
                     ->modalWidth('4xl')
                     ->mutateRecordDataUsing(function (array $data, User $record): array {
                         $enrollment = $record->enrollments()->latest('id')->first();
@@ -112,16 +115,17 @@ class UsersTable
                         $data['formation_brazil_city_id'] = $enrollment?->brazil_city_id;
                         $data['formation_status'] = $enrollment?->status ?? 'pending_payment';
                         $data['formation_rhythm'] = $enrollment?->rhythm ?? 'day';
-                        return $data;
+                        return array_merge($data, AdminPermissionRegistry::hydrateFormData($record));
                     }),
 
                 EditAction::make()
-                    ->label('Modifier')
+                    ->label(__('Modifier'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading(fn (User $record) => "Modifier le Profil — " . ($record->profile ? trim("{$record->profile->first_name} {$record->profile->last_name}") : $record->email))
-                    ->modalDescription('Mettez à jour les informations personnelles, la formation visée et les accès.')
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->visible(fn (User $record): bool => AdminPermissionRegistry::canModifyRecord(AdminPermissionRegistry::currentUser(), 'users', $record))
+                    ->modalHeading(fn (User $record) => __('Modifier le Profil — :name', ['name' => $record->profile ? trim("{$record->profile->first_name} {$record->profile->last_name}") : $record->email]))
+                    ->modalDescription(__('Mettez à jour les informations personnelles, la formation visée et les accès.'))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('4xl')
                     ->mutateRecordDataUsing(function (array $data, User $record): array {
                         $enrollment = $record->enrollments()->latest('id')->first();
@@ -131,12 +135,17 @@ class UsersTable
                         $data['formation_brazil_city_id'] = $enrollment?->brazil_city_id;
                         $data['formation_status'] = $enrollment?->status ?? 'pending_payment';
                         $data['formation_rhythm'] = $enrollment?->rhythm ?? 'day';
-                        return $data;
+                        return array_merge($data, AdminPermissionRegistry::hydrateFormData($record));
                     })
                     ->using(function (User $record, array $data): void {
                         $userData = \Illuminate\Support\Arr::only($data, ['email', 'password', 'role', 'status']);
                         if (empty($userData['password'])) {
                             unset($userData['password']);
+                        }
+                        if (! (AdminPermissionRegistry::currentUser()?->isSuperAdmin())) {
+                            unset($userData['role']);
+                        } else {
+                            $userData['admin_permissions'] = AdminPermissionRegistry::extractFromFormData($data);
                         }
                         $record->update($userData);
 
@@ -203,7 +212,7 @@ class UsersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                 ]),

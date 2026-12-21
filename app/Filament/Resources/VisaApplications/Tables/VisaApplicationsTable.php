@@ -6,6 +6,7 @@ use App\Filament\Resources\OfficialDocuments\OfficialDocumentResource;
 use App\Models\FileModel;
 use App\Models\VisaApplication;
 use App\Services\VisaAndRefundService;
+use App\Support\AdminPermissionRegistry;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -28,7 +29,7 @@ class VisaApplicationsTable
         return $table
             ->columns([
                 TextColumn::make('student')
-                    ->label('Étudiant / Demandeur')
+                    ->label(__('Étudiant / Demandeur'))
                     ->state(function (VisaApplication $record): string {
                         $profile = $record->student?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -36,7 +37,7 @@ class VisaApplicationsTable
                         }
                         return $record->student?->email ?? 'Candidat';
                     })
-                    ->description(fn (VisaApplication $record): string => $record->student?->email ?? '')
+                    ->description(fn (VisaApplication $record): string => AdminPermissionRegistry::currentHasCapability('view_student_contacts') ? ($record->student?->email ?? '') : '')
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->whereHas('student', function ($q) use ($search) {
                             $q->where('email', 'like', "%{$search}%")
@@ -49,22 +50,22 @@ class VisaApplicationsTable
                     ->weight('bold'),
 
                 TextColumn::make('enrollment.level.name')
-                    ->label('Formation & Destination')
-                    ->state(fn (VisaApplication $record): string => $record->enrollment?->level?->name ?? 'Niveau non défini')
-                    ->description(fn (VisaApplication $record): string => $record->enrollment?->city?->name ? "Ville : {$record->enrollment->city->name}" : 'Brésil')
+                    ->label(__('Formation & Destination'))
+                    ->state(fn (VisaApplication $record): string => $record->enrollment?->level?->name ?? __('Niveau non défini'))
+                    ->description(fn (VisaApplication $record): string => $record->enrollment?->city?->name ? __('Ville : :city', ['city' => $record->enrollment->city->name]) : __('Brésil'))
                     ->icon('heroicon-m-map-pin')
                     ->iconColor('primary'),
 
                 TextColumn::make('status')
-                    ->label('Étape Démarche')
+                    ->label(__('Étape Démarche'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'draft' => 'Dossier à constituer',
-                        'documents_issued' => 'Attestation émise',
-                        'submitted' => 'Déposé au Consulat',
-                        'in_review' => 'En cours d’instruction',
-                        'more_info_needed' => 'Complément requis',
-                        'closed' => 'Dossier Clôturé',
+                        'draft' => __('Dossier à constituer'),
+                        'documents_issued' => __('Attestation émise'),
+                        'submitted' => __('Déposé au Consulat'),
+                        'in_review' => __('En cours d’instruction'),
+                        'more_info_needed' => __('Complément requis'),
+                        'closed' => __('Dossier Clôturé'),
                         default => ucfirst($state),
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -76,13 +77,13 @@ class VisaApplicationsTable
                     }),
 
                 TextColumn::make('visa_outcome')
-                    ->label('Décision Consulaire')
+                    ->label(__('Décision Consulaire'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'granted' => 'Visa Accordé',
-                        'refused' => 'Refus (Garantie 85%)',
-                        'pending' => 'En Instruction',
-                        default => 'En attente',
+                        'granted' => __('Visa Accordé'),
+                        'refused' => __('Refus (Garantie 85%)'),
+                        'pending' => __('En Instruction'),
+                        default => __('En attente'),
                     })
                     ->color(fn (string $state): string => match ($state) {
                         'granted' => 'success',
@@ -92,20 +93,20 @@ class VisaApplicationsTable
                     }),
 
                 TextColumn::make('documents_count')
-                    ->label('Documents Envoyés')
+                    ->label(__('Documents Envoyés'))
                     ->counts('documents')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => ((int) $state) > 0 ? "{$state} envoyé(s)" : 'Aucun')
+                    ->formatStateUsing(fn ($state): string => ((int) $state) > 0 ? __(':count envoyé(s)', ['count' => $state]) : __('Aucun'))
                     ->color(fn ($state): string => ((int) $state) > 0 ? 'success' : 'gray'),
 
                 TextColumn::make('outcome_reported_at')
-                    ->label('Date Décision')
+                    ->label(__('Date Décision'))
                     ->dateTime('d/m/Y')
                     ->color('gray')
                     ->sortable(),
 
                 TextColumn::make('created_at')
-                    ->label('Date Ouverture')
+                    ->label(__('Date Ouverture'))
                     ->dateTime('d/m/Y')
                     ->color('gray')
                     ->sortable()
@@ -115,15 +116,15 @@ class VisaApplicationsTable
             ->recordAction(EditAction::class)
             ->recordActions([
                 Action::make('issue_document')
-                    ->label('Envoyer Document')
+                    ->label(__('Envoyer Document'))
                     ->icon('heroicon-m-document-arrow-up')
                     ->color('primary')
-                    ->modalHeading('Envoyer un Document Officiel à l’Étudiant')
-                    ->modalSubmitActionLabel('Envoyer à l’étudiant')
+                    ->modalHeading(__('Envoyer un Document Officiel à l’Étudiant'))
+                    ->modalSubmitActionLabel(__('Envoyer à l’étudiant'))
                     ->modalWidth('2xl')
                     ->form([
                         Placeholder::make('sent_documents_history')
-                            ->label('Historique des documents déjà envoyés à cet étudiant')
+                            ->label(__('Historique des documents déjà envoyés à cet étudiant'))
                             ->content(function (VisaApplication $record): HtmlString {
                                 $docs = $record->documents()->with('file')->orderByDesc('issued_at')->orderByDesc('id')->get();
                                 if ($docs->isEmpty()) {
@@ -149,13 +150,13 @@ class VisaApplicationsTable
                                 return new HtmlString('<div style="display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1;max-height:190px;overflow-y:auto;">' . $rows . '</div>');
                             }),
                         Select::make('document_type')
-                            ->label('Type de document officiel')
+                            ->label(__('Type de document officiel'))
                             ->options([
-                                'attestation' => 'Attestation d’Inscription Officielle',
-                                'contrat'     => 'Contrat & Garantie 85% de Remboursement',
-                                'fiche'       => 'Fiche de Candidature Officielle',
-                                'guide'       => 'Guide d’Installation & Visa au Brésil',
-                                'autre'       => 'Autre document officiel personnalisé',
+                                'attestation' => __('Attestation d’Inscription Officielle'),
+                                'contrat'     => __('Contrat & Garantie 85% de Remboursement'),
+                                'fiche'       => __('Fiche de Candidature Officielle'),
+                                'guide'       => __('Guide d’Installation & Visa au Brésil'),
+                                'autre'       => __('Autre document officiel personnalisé'),
                             ])
                             ->default('attestation')
                             ->live()
@@ -171,11 +172,11 @@ class VisaApplicationsTable
                                 }
                             }),
                         TextInput::make('title')
-                            ->label('Intitulé du document officiel')
+                            ->label(__('Intitulé du document officiel'))
                             ->default('Attestation d’Inscription Officielle')
                             ->required(),
                         FileUpload::make('uploaded_file_path')
-                            ->label('Fichier Officiel (PDF, JPG, PNG — max 15 Mo)')
+                            ->label(__('Fichier Officiel (PDF, JPG, PNG — max 15 Mo)'))
                             ->disk('public')
                             ->directory('official_documents')
                             ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
@@ -190,40 +191,40 @@ class VisaApplicationsTable
                         );
 
                         Notification::make()
-                            ->title('Document envoyé avec succès')
-                            ->body('Le document officiel est désormais téléchargeable dans le portail de l’étudiant.')
+                            ->title(__('Document envoyé avec succès'))
+                            ->body(__('Le document officiel est désormais téléchargeable dans le portail de l’étudiant.'))
                             ->success()
                             ->send();
                     }),
                 EditAction::make()
-                    ->label('Gérer Dossier')
+                    ->label(__('Gérer Dossier'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading(fn (VisaApplication $record) => "Dossier Visa — " . ($record->student?->profile ? trim("{$record->student->profile->first_name} {$record->student->profile->last_name}") : ($record->student?->email ?? 'Demandeur')))
-                    ->modalDescription('Suivi de la procédure consulaire VITEM IV et décision officielle.')
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(fn (VisaApplication $record) => __('Dossier Visa — :name', ['name' => $record->student?->profile ? trim("{$record->student->profile->first_name} {$record->student->profile->last_name}") : ($record->student?->email ?? __('Demandeur'))]))
+                    ->modalDescription(__('Suivi de la procédure consulaire VITEM IV et décision officielle.'))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('2xl'),
             ])
             ->filters([
                 SelectFilter::make('visa_outcome')
-                    ->label('Filtrer par Décision')
+                    ->label(__('Filtrer par Décision'))
                     ->options([
-                        'pending' => 'En Instruction',
-                        'granted' => 'Visa Accordé',
-                        'refused' => 'Visa Refusé',
+                        'pending' => __('En Instruction'),
+                        'granted' => __('Visa Accordé'),
+                        'refused' => __('Visa Refusé'),
                     ]),
                 SelectFilter::make('status')
-                    ->label('Filtrer par Étape')
+                    ->label(__('Filtrer par Étape'))
                     ->options([
-                        'draft' => 'Dossier à constituer',
-                        'documents_issued' => 'Attestation émise',
-                        'submitted' => 'Déposé au Consulat',
-                        'closed' => 'Clôturé',
+                        'draft' => __('Dossier à constituer'),
+                        'documents_issued' => __('Attestation émise'),
+                        'submitted' => __('Déposé au Consulat'),
+                        'closed' => __('Clôturé'),
                     ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

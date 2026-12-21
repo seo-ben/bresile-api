@@ -19,9 +19,9 @@ class ListEmailTemplates extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouveau Modèle')
+                ->label(__('Nouveau Modèle'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Créer un Modèle d’Email')
+                ->modalHeading(__('Créer un Modèle d’Email'))
                 ->modalWidth('3xl')
                 ->createAnother(false),
         ];

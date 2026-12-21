@@ -19,12 +19,12 @@ class ListClassGroups extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouvelle Promotion')
+                ->label(__('Nouvelle Promotion'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Créer une Nouvelle Promotion')
-                ->modalDescription('Définissez une classe avec son niveau, sa ville d’accueil et son enseignant.')
-                ->modalSubmitActionLabel('Créer la Promotion')
-                ->modalCancelActionLabel('Annuler')
+                ->modalHeading(__('Créer une Nouvelle Promotion'))
+                ->modalDescription(__('Définissez une classe avec son niveau, sa ville d’accueil et son enseignant.'))
+                ->modalSubmitActionLabel(__('Créer la Promotion'))
+                ->modalCancelActionLabel(__('Annuler'))
                 ->modalWidth('2xl')
                 ->createAnother(false),
         ];

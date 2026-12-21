@@ -18,7 +18,7 @@ class ListLevels extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Nouveau Niveau CECRL'),
+            CreateAction::make()->label(__('Nouveau Niveau CECRL')),
         ];
     }
 }

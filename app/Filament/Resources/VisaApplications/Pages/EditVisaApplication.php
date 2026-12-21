@@ -17,13 +17,13 @@ class EditVisaApplication extends EditRecord
             ? trim("{$profile->first_name} {$profile->last_name}")
             : ($this->record->student?->email ?? 'Étudiant');
 
-        return "Procédure Consulaire (Visa) — {$name}";
+        return __('Procédure Consulaire (Visa) — :name', ['name' => $name]);
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->label('Supprimer Dossier'),
+            DeleteAction::make()->label(__('Supprimer Dossier')),
         ];
     }
 }

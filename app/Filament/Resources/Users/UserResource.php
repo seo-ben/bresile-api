@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Users;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Tables\UsersTable;
@@ -17,6 +20,9 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class UserResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Inscriptions & Visas";
     protected static ?int $navigationSort = 4;
 
@@ -35,7 +41,7 @@ class UserResource extends Resource
     public static function getRecordTitle(?Model $record): ?string
     {
         if (! $record) {
-            return 'Compte Utilisateur';
+            return __('Compte Utilisateur');
         }
 
         $profile = $record->profile;

@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Levels;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\Levels\Pages\CreateLevel;
 use App\Filament\Resources\Levels\Pages\EditLevel;
 use App\Filament\Resources\Levels\Pages\ListLevels;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class LevelResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Pédagogie & Classes";
     protected static ?int $navigationSort = 1;
 

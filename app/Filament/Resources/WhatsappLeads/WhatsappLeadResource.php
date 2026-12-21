@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\WhatsappLeads;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\WhatsappLeads\Pages\ListWhatsappLeads;
 use App\Models\WhatsappLead;
 use BackedEnum;
@@ -22,6 +25,9 @@ use Filament\Tables\Table;
 
 class WhatsappLeadResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = 'Inscriptions & Visas';
     protected static ?int $navigationSort = 6;
 
@@ -59,45 +65,45 @@ class WhatsappLeadResource extends Resource
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Coordonnées WhatsApp du Prospect')
+                Section::make(__('Coordonnées WhatsApp du Prospect'))
                     ->schema([
                         Grid::make(3)->schema([
                             TextInput::make('dial_code')
-                                ->label('Indicatif Pays')
+                                ->label(__('Indicatif Pays'))
                                 ->required(),
 
                             TextInput::make('country_name')
-                                ->label('Pays'),
+                                ->label(__('Pays')),
 
                             TextInput::make('phone_number')
-                                ->label('Numéro WhatsApp')
+                                ->label(__('Numéro WhatsApp'))
                                 ->required(),
                         ]),
 
                         Grid::make(2)->schema([
                             Select::make('status')
-                                ->label('Statut de Suivi')
+                                ->label(__('Statut de Suivi'))
                                 ->options([
-                                    'new'       => 'Nouveau (À contacter)',
-                                    'contacted' => 'Contacté sur WhatsApp',
-                                    'enrolled'  => 'Converti / Inscrit',
+                                    'new'       => __('Nouveau (À contacter)'),
+                                    'contacted' => __('Contacté sur WhatsApp'),
+                                    'enrolled'  => __('Converti / Inscrit'),
                                 ])
                                 ->default('new')
                                 ->required(),
 
                             Select::make('locale')
-                                ->label('Langue choisie sur le site')
+                                ->label(__('Langue choisie sur le site'))
                                 ->options([
-                                    'fr' => 'Français (FR)',
-                                    'en' => 'Anglais (EN)',
-                                    'pt' => 'Portugais du Brésil (PT-BR)',
+                                    'fr' => __('Français (FR)'),
+                                    'en' => __('Anglais (EN)'),
+                                    'pt' => __('Portugais du Brésil (PT-BR)'),
                                 ])
                                 ->default('fr'),
                         ]),
 
                         Textarea::make('admin_note')
-                            ->label('Note de Suivi Administrateur')
-                            ->placeholder('Ex: Contacté sur WhatsApp, intéressé par le Niveau A1 à Brasília...')
+                            ->label(__('Note de Suivi Administrateur'))
+                            ->placeholder(__('Ex: Contacté sur WhatsApp, intéressé par le Niveau A1 à Brasília...'))
                             ->columnSpanFull(),
                     ]),
             ]);
@@ -110,7 +116,7 @@ class WhatsappLeadResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('full_whatsapp')
-                    ->label('Numéro WhatsApp')
+                    ->label(__('Numéro WhatsApp'))
                     ->weight('bold')
                     ->copyable()
                     ->copyMessage('Numéro copié !')
@@ -120,23 +126,23 @@ class WhatsappLeadResource extends Resource
                     ->searchable(),
 
                 TextColumn::make('country_name')
-                    ->label('Pays / Indicatif')
+                    ->label(__('Pays / Indicatif'))
                     ->formatStateUsing(fn (?string $state, WhatsappLead $record): string => $state ? "{$state} ({$record->dial_code})" : $record->dial_code)
                     ->searchable(),
 
                 TextColumn::make('locale')
-                    ->label('Langue')
+                    ->label(__('Langue'))
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => strtoupper($state ?: 'FR'))
                     ->color('info'),
 
                 TextColumn::make('status')
-                    ->label('Statut')
+                    ->label(__('Statut'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'new'       => 'Nouveau',
-                        'contacted' => 'Contacté',
-                        'enrolled'  => 'Inscrit',
+                        'new'       => __('Nouveau'),
+                        'contacted' => __('Contacté'),
+                        'enrolled'  => __('Inscrit'),
                         default     => ucfirst($state),
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -147,12 +153,12 @@ class WhatsappLeadResource extends Resource
                     }),
 
                 TextColumn::make('admin_note')
-                    ->label('Note Admin')
+                    ->label(__('Note Admin'))
                     ->limit(40)
                     ->placeholder('—'),
 
                 TextColumn::make('created_at')
-                    ->label('Reçu le')
+                    ->label(__('Reçu le'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
@@ -160,24 +166,24 @@ class WhatsappLeadResource extends Resource
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Traiter')
-                    ->modalHeading('Suivi du Contact WhatsApp')
+                    ->label(__('Traiter'))
+                    ->modalHeading(__('Suivi du Contact WhatsApp'))
                     ->modalWidth('2xl'),
                 DeleteAction::make()
-                    ->label('Supprimer'),
+                    ->label(__('Supprimer')),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('Statut')
+                    ->label(__('Statut'))
                     ->options([
-                        'new'       => 'Nouveau',
-                        'contacted' => 'Contacté',
-                        'enrolled'  => 'Inscrit',
+                        'new'       => __('Nouveau'),
+                        'contacted' => __('Contacté'),
+                        'enrolled'  => __('Inscrit'),
                     ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

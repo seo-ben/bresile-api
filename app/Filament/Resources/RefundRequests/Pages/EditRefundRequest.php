@@ -17,13 +17,13 @@ class EditRefundRequest extends EditRecord
             ? trim("{$profile->first_name} {$profile->last_name}")
             : ($this->record->student?->email ?? 'Étudiant');
 
-        return "Dossier de Remboursement 85% — {$name}";
+        return __('Dossier de Remboursement 85% — :name', ['name' => $name]);
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->label('Supprimer'),
+            DeleteAction::make()->label(__('Supprimer')),
         ];
     }
 }

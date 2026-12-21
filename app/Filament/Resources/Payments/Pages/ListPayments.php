@@ -19,10 +19,10 @@ class ListPayments extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Enregistrer un Paiement')
+                ->label(__('Enregistrer un Paiement'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Nouveau Règlement Étudiant')
-                ->modalDescription('Saisissez les informations de paiement pour validation comptable.')
+                ->modalHeading(__('Nouveau Règlement Étudiant'))
+                ->modalDescription(__('Saisissez les informations de paiement pour validation comptable.'))
                 ->modalWidth('2xl')
                 ->createAnother(false),
         ];

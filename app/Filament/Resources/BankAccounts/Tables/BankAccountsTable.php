@@ -16,38 +16,38 @@ class BankAccountsTable
         return $table
             ->columns([
                 TextColumn::make('label')
-                    ->label('Libellé du Compte')
+                    ->label(__('Libellé du Compte'))
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
 
                 TextColumn::make('bank_name')
-                    ->label('Banque')
+                    ->label(__('Banque'))
                     ->icon('heroicon-m-building-library')
                     ->searchable(),
 
                 TextColumn::make('account_holder')
-                    ->label('Titulaire du Compte')
+                    ->label(__('Titulaire du Compte'))
                     ->searchable(),
 
                 TextColumn::make('account_number')
-                    ->label('IBAN / Numéro de Compte')
+                    ->label(__('IBAN / Numéro de Compte'))
                     ->fontFamily('mono')
                     ->searchable(),
 
                 TextColumn::make('swift_bic')
-                    ->label('SWIFT / BIC / Clé Pix')
+                    ->label(__('SWIFT / BIC / Clé Pix'))
                     ->fontFamily('mono')
                     ->badge()
                     ->color('gray'),
 
                 TextColumn::make('currency')
-                    ->label('Devise')
+                    ->label(__('Devise'))
                     ->badge()
                     ->color('info'),
 
                 IconColumn::make('is_active')
-                    ->label('Actif pour réceptions')
+                    ->label(__('Actif pour réceptions'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -57,16 +57,16 @@ class BankAccountsTable
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Modifier')
+                    ->label(__('Modifier'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading(fn (\App\Models\BankAccount $record) => "Modifier Compte — {$record->label}")
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(fn (\App\Models\BankAccount $record) => __('Modifier Compte — :label', ['label' => $record->label]))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('2xl'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

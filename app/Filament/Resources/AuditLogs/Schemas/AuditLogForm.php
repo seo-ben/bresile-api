@@ -17,10 +17,10 @@ class AuditLogForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Informations de l’Événement')
+                Section::make(__('Informations de l’Événement'))
                     ->schema([
                         Placeholder::make('actor_info')
-                            ->label('Auteur de l’action')
+                            ->label(__('Auteur de l’action'))
                             ->content(function (?AuditLog $record): string {
                                 if (! $record) {
                                     return 'Système';
@@ -34,24 +34,24 @@ class AuditLogForm
 
                         Grid::make(3)->schema([
                             TextInput::make('action')
-                                ->label('Action'),
+                                ->label(__('Action')),
 
                             TextInput::make('entity_type')
-                                ->label('Entité modifiée')
+                                ->label(__('Entité modifiée'))
                                 ->formatStateUsing(fn ($state) => class_basename($state ?? '')),
 
                             TextInput::make('ip_address')
-                                ->label('Adresse IP'),
+                                ->label(__('Adresse IP')),
                         ]),
 
                         Textarea::make('old_values_json')
-                            ->label('Anciennes Valeurs (Avant modification)')
+                            ->label(__('Anciennes Valeurs (Avant modification)'))
                             ->formatStateUsing(fn ($state) => is_array($state) ? json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) : $state)
                             ->rows(5)
                             ->columnSpanFull(),
 
                         Textarea::make('new_values_json')
-                            ->label('Nouvelles Valeurs (Après modification)')
+                            ->label(__('Nouvelles Valeurs (Après modification)'))
                             ->formatStateUsing(fn ($state) => is_array($state) ? json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) : $state)
                             ->rows(5)
                             ->columnSpanFull(),

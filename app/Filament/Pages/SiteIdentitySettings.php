@@ -22,8 +22,28 @@ class SiteIdentitySettings extends Page implements HasForms
     protected static ?int $navigationSort = 5;
     protected static ?string $navigationLabel = 'Identité & Contact du Site';
     protected static ?string $title = 'Identité du Site, Logo & Coordonnées';
+
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('Configuration & CMS');
+    }
+
+    public static function getNavigationLabel(): string|\Illuminate\Contracts\Support\Htmlable
+    {
+        return __('Identité & Contact du Site');
+    }
+
+    public function getTitle(): string|\Illuminate\Contracts\Support\Htmlable
+    {
+        return __('Identité du Site, Logo & Coordonnées');
+    }
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-swatch';
     protected string $view = 'filament.pages.site-identity-settings';
+
+    public static function canAccess(): bool
+    {
+        return \App\Support\AdminPermissionRegistry::canCurrentAccessModule('site_identity');
+    }
 
     public ?array $data = [];
 
@@ -54,18 +74,18 @@ class SiteIdentitySettings extends Page implements HasForms
         return $schema
             ->statePath('data')
             ->components([
-                Section::make('Logo & Nom du Site')
-                    ->description('Ces éléments s’affichent dans la barre de navigation, l’espace étudiant, le panneau admin et sur tous les reçus de paiement officiels.')
+                Section::make(__('Logo & Nom du Site'))
+                    ->description(__('Ces éléments s’affichent dans la barre de navigation, l’espace étudiant, le panneau admin et sur tous les reçus de paiement officiels.'))
                     ->schema([
                         Grid::make(2)->schema([
                             TextInput::make('site_name')
-                                ->label('Nom du Site / École')
-                                ->placeholder('Ex: Brasil·É')
+                                ->label(__('Nom du Site / École'))
+                                ->placeholder(__('Ex: Brasil·É'))
                                 ->required()
                                 ->maxLength(80),
 
                             FileUpload::make('logo_path')
-                                ->label('Logo du Site (PNG / JPG / SVG / WEBP)')
+                                ->label(__('Logo du Site (PNG / JPG / SVG / WEBP)'))
                                 ->disk('public')
                                 ->directory('site_branding')
                                 ->visibility('public')
@@ -74,92 +94,92 @@ class SiteIdentitySettings extends Page implements HasForms
                                 ->previewable(false)
                                 ->openable()
                                 ->downloadable()
-                                ->helperText('Téléversez votre logo officiel. Il remplacera automatiquement le logo partout sur le site et sur les reçus.'),
+                                ->helperText(__('Téléversez votre logo officiel. Il remplacera automatiquement le logo partout sur le site et sur les reçus.')),
                         ]),
                     ]),
 
-                Section::make('Texte sous le Nom du Site (Slogan Multilingue)')
-                    ->description('S’adapte automatiquement selon la langue choisie par l’utilisateur (FR / EN / PT-BR).')
+                Section::make(__('Texte sous le Nom du Site (Slogan Multilingue)'))
+                    ->description(__('S’adapte automatiquement selon la langue choisie par l’utilisateur (FR / EN / PT-BR).'))
                     ->schema([
                         TextInput::make('tagline_fr')
-                            ->label('Sous-titre en Français (FR)')
-                            ->placeholder('ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL')
+                            ->label(__('Sous-titre en Français (FR)'))
+                            ->placeholder(__('ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL'))
                             ->required()
                             ->maxLength(160),
 
                         Grid::make(2)->schema([
                             TextInput::make('tagline_en')
-                                ->label('Sous-titre en Anglais (EN)')
-                                ->placeholder('PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL')
+                                ->label(__('Sous-titre en Anglais (EN)'))
+                                ->placeholder(__('PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL'))
                                 ->maxLength(160),
 
                             TextInput::make('tagline_pt')
-                                ->label('Sous-titre en Portugais (PT-BR)')
-                                ->placeholder('ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL')
+                                ->label(__('Sous-titre en Portugais (PT-BR)'))
+                                ->placeholder(__('ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL'))
                                 ->maxLength(160),
                         ]),
                     ]),
 
-                Section::make('Coordonnées Officielles (Footer & Reçus de Paiement)')
-                    ->description('Affichées dans le pied de page à la place des réseaux sociaux et en en-tête des reçus téléchargeables.')
+                Section::make(__('Coordonnées Officielles (Footer & Reçus de Paiement)'))
+                    ->description(__('Affichées dans le pied de page à la place des réseaux sociaux et en en-tête des reçus téléchargeables.'))
                     ->schema([
                         Grid::make(2)->schema([
                             TextInput::make('contact_email')
-                                ->label('Adresse E-mail de l’Application')
+                                ->label(__('Adresse E-mail de l’Application'))
                                 ->email()
                                 ->placeholder('contact@brasil-e.com')
                                 ->required(),
 
                             TextInput::make('contact_phone')
-                                ->label('Numéro de Téléphone / WhatsApp de l’Application')
+                                ->label(__('Numéro de Téléphone / WhatsApp de l’Application'))
                                 ->placeholder('+55 61 99999-0000')
                                 ->required(),
                         ]),
 
                         Grid::make(2)->schema([
                             TextInput::make('contact_address')
-                                ->label('Adresse Officielle (affichée sur les reçus)')
-                                ->placeholder('Brasília, Distrito Federal — Brésil'),
+                                ->label(__('Adresse Officielle (affichée sur les reçus)'))
+                                ->placeholder(__('Brasília, Distrito Federal — Brésil')),
 
                             TextInput::make('website_url')
-                                ->label('Site Web (affiché sur les reçus)')
+                                ->label(__('Site Web (affiché sur les reçus)'))
                                 ->placeholder('www.brasil-e.com'),
                         ]),
                     ]),
 
-                Section::make('Personnalisation de l’Attestation Officielle d’Inscription (QR Code)')
-                    ->description('Ces informations apparaissent automatiquement sur les attestations sécurisées générées après validation du paiement.')
+                Section::make(__('Personnalisation de l’Attestation Officielle d’Inscription (QR Code)'))
+                    ->description(__('Ces informations apparaissent automatiquement sur les attestations sécurisées générées après validation du paiement.'))
                     ->schema([
                         Grid::make(2)->schema([
                             TextInput::make('cert_director_name')
-                                ->label('Nom du Signataire / Directeur')
-                                ->placeholder('Direction Pédagogique Brasil·É'),
+                                ->label(__('Nom du Signataire / Directeur'))
+                                ->placeholder(__('Direction Pédagogique Brasil·É')),
 
                             TextInput::make('cert_director_title')
-                                ->label('Fonction du Signataire')
-                                ->placeholder('Direction des Admissions & Mobilité Internationale'),
+                                ->label(__('Fonction du Signataire'))
+                                ->placeholder(__('Direction des Admissions & Mobilité Internationale')),
                         ]),
 
                         TextInput::make('cert_weekly_hours')
-                            ->label('Charge horaire officielle mentionnée sur l’attestation')
-                            ->placeholder('20 heures / semaine (Minimum consulaire VITEM IV respecté)'),
+                            ->label(__('Charge horaire officielle mentionnée sur l’attestation'))
+                            ->placeholder(__('20 heures / semaine (Minimum consulaire VITEM IV respecté)')),
 
                         TextInput::make('cert_legal_footer')
-                            ->label('Mention légale de pied d’attestation')
-                            ->placeholder('Document officiel sécurisé et vérifiable par QR Code.'),
+                            ->label(__('Mention légale de pied d’attestation'))
+                            ->placeholder(__('Document officiel sécurisé et vérifiable par QR Code.')),
                     ]),
 
-                Section::make('Paiement par Autre Moyen (Passerelle Mobile Money — Moov / Mixx)')
-                    ->description('Configuration de la passerelle Mobile Money (XOF / FCFA) utilisée pour le bouton « Payer par autre moyen ».')
+                Section::make(__('Paiement par Autre Moyen (Passerelle Mobile Money — Moov / Mixx)'))
+                    ->description(__('Configuration de la passerelle Mobile Money (XOF / FCFA) utilisée pour le bouton « Payer par autre moyen ».'))
                     ->schema([
                         Grid::make(2)->schema([
                             TextInput::make('alt_payment_gateway_url')
-                                ->label('Base URL de l’API Passerelle')
+                                ->label(__('Base URL de l’API Passerelle'))
                                 ->url()
                                 ->placeholder('https://passerellepaiement.wasmer.app/api/v1'),
 
                             TextInput::make('alt_payment_public_key')
-                                ->label('Clé Publique API (X-Public-Key)')
+                                ->label(__('Clé Publique API (X-Public-Key)'))
                                 ->placeholder('PAY_PK_A3D8BA20D5EC4423A9DE8C8D03D1983D'),
                         ]),
                     ]),
@@ -189,8 +209,8 @@ class SiteIdentitySettings extends Page implements HasForms
         ]);
 
         Notification::make()
-            ->title('Paramètres d’identité enregistrés')
-            ->body('Le logo, le nom du site, le slogan multilingue et les coordonnées ont été mis à jour sur tout le système.')
+            ->title(__('Paramètres d’identité enregistrés'))
+            ->body(__('Le logo, le nom du site, le slogan multilingue et les coordonnées ont été mis à jour sur tout le système.'))
             ->success()
             ->send();
     }

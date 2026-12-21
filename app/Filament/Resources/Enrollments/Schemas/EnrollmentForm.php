@@ -6,6 +6,7 @@ use App\Models\BrazilCity;
 use App\Models\LevelOffer;
 use App\Models\OfferPaymentPlan;
 use App\Services\CurrencyService;
+use App\Support\AdminPermissionRegistry;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -23,13 +24,13 @@ class EnrollmentForm
     public static function getSteps(): array
     {
         return [
-            Step::make('Identité & Statut')
-                ->description('Étudiant et date d’inscription')
+            Step::make(__('Identité & Statut'))
+                ->description(__('Étudiant et date d’inscription'))
                 ->icon('heroicon-m-user')
                 ->schema([
                     Grid::make(2)->schema([
                         Select::make('student_id')
-                            ->label('Étudiant / Candidat')
+                            ->label(__('Étudiant / Candidat'))
                             ->relationship('student', 'email')
                             ->getOptionLabelFromRecordUsing(function ($record): string {
                                 $profile = $record->profile;
@@ -43,16 +44,16 @@ class EnrollmentForm
                             ->required(),
 
                         Select::make('status')
-                            ->label('Statut de l’inscription')
+                            ->label(__('Statut de l’inscription'))
                             ->options([
-                                'active' => 'Inscrit / Actif',
-                                'pending_payment' => 'Attente de Paiement',
-                                'validated' => 'Dossier Validé',
-                                'completed' => 'Formation Terminée',
-                                'not_validated' => 'Non Validé',
-                                'excluded_unpaid' => 'Exclu (Impayé)',
-                                'failed_absence' => 'Échec Assiduité',
-                                'withdrawn' => 'Désistement',
+                                'active' => __('Inscrit / Actif'),
+                                'pending_payment' => __('Attente de Paiement'),
+                                'validated' => __('Dossier Validé'),
+                                'completed' => __('Formation Terminée'),
+                                'not_validated' => __('Non Validé'),
+                                'excluded_unpaid' => __('Exclu (Impayé)'),
+                                'failed_absence' => __('Échec Assiduité'),
+                                'withdrawn' => __('Désistement'),
                             ])
                             ->default('pending_payment')
                             ->required(),
@@ -60,38 +61,38 @@ class EnrollmentForm
 
                     Grid::make(2)->schema([
                         DateTimePicker::make('enrolled_at')
-                            ->label('Date d’inscription officielle')
+                            ->label(__('Date d’inscription officielle'))
                             ->required()
                             ->default(now()),
 
                         TextInput::make('status_reason')
-                            ->label('Remarque / Motif du statut')
-                            ->placeholder('Ex: Dossier consulaire en cours, 1er acompte reçu...'),
+                            ->label(__('Remarque / Motif du statut'))
+                            ->placeholder(__('Ex: Dossier consulaire en cours, 1er acompte reçu...')),
                     ]),
                 ]),
 
-            Step::make('Programme & Mobilité')
-                ->description('Niveau, formule et ville d’accueil')
+            Step::make(__('Programme & Mobilité'))
+                ->description(__('Niveau, formule et ville d’accueil'))
                 ->icon('heroicon-m-academic-cap')
                 ->schema([
                     Grid::make(2)->schema([
                         Select::make('level_id')
-                            ->label('Niveau de Langue (CECRL)')
+                            ->label(__('Niveau de Langue (CECRL)'))
                             ->relationship('level', 'name')
                             ->required(),
 
                         Select::make('offer_id')
-                            ->label('Formule d’Études & Tarification')
+                            ->label(__('Formule d’Études & Tarification'))
                             ->options(function () {
                                 return LevelOffer::with('level')->get()->mapWithKeys(function ($o) {
                                     $code = $o->level?->code ?? '';
                                     $mode = match ($o->study_mode) {
-                                        'in_person_brazil'    => 'Présentiel Brésil (Visa VITEM IV)',
-                                        'visitor_visa_brazil' => 'Présentiel Brésil (Visa Visiteur)',
-                                        default               => 'En ligne (Pays d’origine)',
+                                        'in_person_brazil'    => __('Présentiel Brésil (Visa VITEM IV)'),
+                                        'visitor_visa_brazil' => __('Présentiel Brésil (Visa Visiteur)'),
+                                        default               => __('En ligne (Pays d’origine)'),
                                     };
                                     $dualPrice = CurrencyService::formatDual((float) $o->base_price, $o->currency ?? 'EUR');
-                                    return [$o->id => "Niveau {$code} — {$mode} ({$dualPrice})"];
+                                    return [$o->id => __('Niveau :code — :mode (:price)', ['code' => $code, 'mode' => $mode, 'price' => $dualPrice])];
                                 });
                             })
                             ->required(),
@@ -99,46 +100,46 @@ class EnrollmentForm
 
                     Grid::make(3)->schema([
                         Select::make('brazil_city_id')
-                            ->label('Ville d’Accueil au Brésil')
+                            ->label(__('Ville d’Accueil au Brésil'))
                             ->options(BrazilCity::pluck('name', 'id'))
                             ->searchable()
                             ->preload()
-                            ->placeholder('Sélectionner une ville (ex: Brasília)'),
+                            ->placeholder(__('Sélectionner une ville (ex: Brasília)')),
 
                         Select::make('class_group_id')
-                            ->label('Classe / Promotion')
+                            ->label(__('Classe / Promotion'))
                             ->relationship('classGroup', 'name')
-                            ->placeholder('Assigner plus tard'),
+                            ->placeholder(__('Assigner plus tard')),
 
                         Select::make('rhythm')
-                            ->label('Rythme d’apprentissage')
+                            ->label(__('Rythme d’apprentissage'))
                             ->options([
-                                'day' => 'Cours de Jour (Intensif)',
-                                'evening' => 'Cours du Soir (Régulier)',
+                                'day' => __('Cours de Jour (Intensif)'),
+                                'evening' => __('Cours du Soir (Régulier)'),
                             ]),
                     ]),
 
                     Grid::make(2)->schema([
                         TextInput::make('target_university')
-                            ->label('Université Partenaire Ciblée')
-                            ->placeholder('Ex: Universidade de Brasília (UnB)'),
+                            ->label(__('Université Partenaire Ciblée'))
+                            ->placeholder(__('Ex: Universidade de Brasília (UnB)')),
 
                         TextInput::make('country_residence')
-                            ->label('Pays de Résidence Actuel')
-                            ->placeholder('Ex: Sénégal, Côte d\'Ivoire...'),
+                            ->label(__('Pays de Résidence Actuel'))
+                            ->placeholder(__('Ex: Sénégal, Côte d\'Ivoire...')),
                     ]),
 
                     Grid::make(3)->schema([
                         Select::make('visa_type')
-                            ->label('Type de Visa')
+                            ->label(__('Type de Visa'))
                             ->options([
-                                'vitem_iv'     => 'Visa VITEM IV (Étudiant)',
-                                'visitor_visa' => 'Visa Visiteur (VIVIS)',
+                                'vitem_iv'     => __('Visa VITEM IV (Étudiant)'),
+                                'visitor_visa' => __('Visa Visiteur (VIVIS)'),
                             ])
-                            ->placeholder('Aucun (En ligne)'),
+                            ->placeholder(__('Aucun (En ligne)')),
 
                         Select::make('university_course_id')
-                            ->label('Cours Universitaire Sélectionné')
+                            ->label(__('Cours Universitaire Sélectionné'))
                             ->options(fn () => \App\Models\UniversityCourse::with('university')
                                 ->orderBy('position')
                                 ->get()
@@ -146,18 +147,18 @@ class EnrollmentForm
                                     $c->id => ($c->university?->sigle ? "[{$c->university->sigle}] " : '') . "{$c->title} ({$c->price} {$c->currency})",
                                 ]))
                             ->searchable()
-                            ->placeholder('Aucun cours sélectionné'),
+                            ->placeholder(__('Aucun cours sélectionné')),
 
                         Select::make('study_purpose')
-                            ->label('Objet d’Étude')
+                            ->label(__('Objet d’Étude'))
                             ->options([
-                                'social'        => 'Social',
-                                'professionnel' => 'Professionnel',
+                                'social'        => __('Social'),
+                                'professionnel' => __('Professionnel'),
                             ])
-                            ->placeholder('Sélectionner l’objet'),
+                            ->placeholder(__('Sélectionner l’objet')),
 
                         FileUpload::make('previous_level_certificate_path')
-                            ->label('Justificatif de Niveau Précédent (Prévisualiser / Télécharger)')
+                            ->label(__('Justificatif de Niveau Précédent (Prévisualiser / Télécharger)'))
                             ->disk('public')
                             ->directory('level_certificates')
                             ->visibility('public')
@@ -165,47 +166,51 @@ class EnrollmentForm
                             ->openable()
                             ->downloadable()
                             ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
-                            ->helperText('Cliquez sur les icônes ci-dessus pour ouvrir en plein écran ou télécharger le justificatif envoyé par l’étudiant.')
+                            ->helperText(__('Cliquez sur les icônes ci-dessus pour ouvrir en plein écran ou télécharger le justificatif envoyé par l’étudiant.'))
+                            ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_visa_documents'))
                             ->columnSpanFull(),
 
                         Select::make('previous_level_approval_status')
-                            ->label('Statut de validation du justificatif')
+                            ->label(__('Statut de validation du justificatif'))
                             ->options([
-                                'none'     => 'Non requis',
-                                'pending'  => 'En attente de vérification',
-                                'approved' => 'Validé ✓ (Paiement débloqué)',
-                                'rejected' => 'Refusé',
+                                'none'     => __('Non requis'),
+                                'pending'  => __('En attente de vérification'),
+                                'approved' => __('Validé ✓ (Paiement débloqué)'),
+                                'rejected' => __('Refusé'),
                             ])
+                            ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_visa_documents'))
                             ->default('none'),
 
                         Textarea::make('previous_level_rejection_reason')
-                            ->label('Motif du refus (si refusé)')
+                            ->label(__('Motif du refus (si refusé)'))
                             ->rows(2)
-                            ->placeholder('Expliquez pourquoi le document a été refusé...'),
+                            ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_visa_documents'))
+                            ->placeholder(__('Expliquez pourquoi le document a été refusé...')),
                     ]),
 
                     Grid::make(2)->schema([
                         DateTimePicker::make('started_at')
-                            ->label('Date de début des cours'),
+                            ->label(__('Date de début des cours')),
 
                         DateTimePicker::make('ended_at')
-                            ->label('Date de fin de session'),
+                            ->label(__('Date de fin de session')),
                     ]),
                 ]),
 
-            Step::make('Paiement & Échéances')
-                ->description('Plan de règlement échelonné')
+            Step::make(__('Paiement & Échéances'))
+                ->description(__('Plan de règlement échelonné'))
                 ->icon('heroicon-m-credit-card')
+                ->visible(fn (): bool => AdminPermissionRegistry::currentHasCapability('view_financial_amounts'))
                 ->schema([
                     Select::make('payment_plan_id')
-                        ->label('Plan de règlement échelonné')
+                        ->label(__('Plan de règlement échelonné'))
                         ->options(function () {
                             return OfferPaymentPlan::all()->mapWithKeys(function ($p) {
                                 $dualAmount = CurrencyService::formatDual((float) $p->total_amount, 'EUR');
-                                return [$p->id => "{$p->label} — {$dualAmount} ({$p->installments_count} échéance(s))"];
+                                return [$p->id => __(':label — :amount (:count échéance(s))', ['label' => $p->label, 'amount' => $dualAmount, 'count' => $p->installments_count])];
                             });
                         })
-                        ->placeholder('Sélectionner un échéancier'),
+                        ->placeholder(__('Sélectionner un échéancier')),
                 ]),
         ];
     }

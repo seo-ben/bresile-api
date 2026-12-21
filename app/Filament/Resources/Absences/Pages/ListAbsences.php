@@ -19,9 +19,9 @@ class ListAbsences extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Signaler une Absence')
+                ->label(__('Signaler une Absence'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Enregistrer une Absence Étudiante')
+                ->modalHeading(__('Enregistrer une Absence Étudiante'))
                 ->modalWidth('2xl')
                 ->createAnother(false),
         ];

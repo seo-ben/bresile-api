@@ -18,40 +18,40 @@ class EmailTemplateForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Modèle d’E-mail Transactionnel')
-                    ->description('Personnalisation des notifications automatiques envoyées aux étudiants.')
+                Section::make(__('Modèle d’E-mail Transactionnel'))
+                    ->description(__('Personnalisation des notifications automatiques envoyées aux étudiants.'))
                     ->schema([
                         Grid::make(2)->schema([
                             TextInput::make('code')
-                                ->label('Identifiant Technique (Code)')
-                                ->placeholder('Ex: visa_approval_notice')
+                                ->label(__('Identifiant Technique (Code)'))
+                                ->placeholder(__('Ex: visa_approval_notice'))
                                 ->required(),
 
                             TextInput::make('locale')
-                                ->label('Langue (Locale)')
+                                ->label(__('Langue (Locale)'))
                                 ->default('fr')
                                 ->required(),
                         ]),
 
                         TextInput::make('subject')
-                            ->label('Objet du Message')
-                            ->placeholder('Ex: Confirmation de votre inscription — Brasil-É')
+                            ->label(__('Objet du Message'))
+                            ->placeholder(__('Ex: Confirmation de votre inscription — Brasil-É'))
                             ->required(),
 
                         Select::make('sender_email_id')
-                            ->label('Adresse E-mail Expéditrice')
+                            ->label(__('Adresse E-mail Expéditrice'))
                             ->options(SenderEmail::pluck('email_address', 'id'))
-                            ->placeholder('Adresse e-mail par défaut du système')
+                            ->placeholder(__('Adresse e-mail par défaut du système'))
                             ->searchable()
                             ->preload(),
 
                         RichEditor::make('body_html')
-                            ->label('Corps du Message (HTML / Modèle)')
+                            ->label(__('Corps du Message (HTML / Modèle)'))
                             ->required()
                             ->columnSpanFull(),
 
                         Toggle::make('is_active')
-                            ->label('Modèle Actif (Envoyé lors des événements système)')
+                            ->label(__('Modèle Actif (Envoyé lors des événements système)'))
                             ->default(true),
                     ]),
             ]);

@@ -44,7 +44,7 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->isAdmin();
+        return $this->isStaff() && $this->status === 'active';
     }
 
     public function getAuthPasswordName(): string
@@ -69,12 +69,38 @@ class User extends Authenticatable implements FilamentUser, HasName
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'admin_permissions' => 'array',
         ];
     }
 
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['admin', 'accountant', 'communication', 'project_manager'], true);
+    }
+
+    public function isAccountant(): bool
+    {
+        return $this->role === 'accountant';
+    }
+
+    public function isCommunication(): bool
+    {
+        return $this->role === 'communication';
+    }
+
+    public function isProjectManager(): bool
+    {
+        return $this->role === 'project_manager';
     }
 
     public function isTeacher(): bool

@@ -19,9 +19,9 @@ class ListWhatsappLeads extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Ajouter un numéro')
+                ->label(__('Ajouter un numéro'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Ajouter un Contact WhatsApp')
+                ->modalHeading(__('Ajouter un Contact WhatsApp'))
                 ->modalWidth('2xl')
                 ->mutateFormDataUsing(function (array $data): array {
                     $data['full_whatsapp'] = trim(($data['dial_code'] ?? '') . ' ' . ($data['phone_number'] ?? ''));

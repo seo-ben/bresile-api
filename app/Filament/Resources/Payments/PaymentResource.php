@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Payments;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\Payments\Pages\CreatePayment;
 use App\Filament\Resources\Payments\Pages\EditPayment;
 use App\Filament\Resources\Payments\Pages\ListPayments;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class PaymentResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Finances & Trésorerie";
     protected static ?int $navigationSort = 1;
 

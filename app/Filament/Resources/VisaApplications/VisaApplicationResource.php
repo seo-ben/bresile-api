@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\VisaApplications;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\VisaApplications\Pages\CreateVisaApplication;
 use App\Filament\Resources\VisaApplications\Pages\EditVisaApplication;
 use App\Filament\Resources\VisaApplications\Pages\ListVisaApplications;
@@ -17,6 +20,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 class VisaApplicationResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Inscriptions & Visas";
     protected static ?int $navigationSort = 2;
 
@@ -38,7 +44,7 @@ class VisaApplicationResource extends Resource
     public static function getRecordTitle(?\Illuminate\Database\Eloquent\Model $record): ?string
     {
         if (! $record) {
-            return 'Dossier Visa Consulaire';
+            return __('Dossier Visa Consulaire');
         }
 
         $profile = $record->student?->profile;

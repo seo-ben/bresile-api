@@ -17,40 +17,40 @@ class CmsContentForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Contenu de Page du Site Web')
-                    ->description('Modifiez le titre et le contenu affiché sur le site public (traduction automatique en EN et PT si saisi en FR).')
+                Section::make(__('Contenu de Page du Site Web'))
+                    ->description(__('Modifiez le titre et le contenu affiché sur le site public (traduction automatique en EN et PT si saisi en FR).'))
                     ->schema([
                         Grid::make(3)->schema([
                             TextInput::make('content_key')
-                                ->label('Identifiant de page (Clé)')
-                                ->placeholder('Ex: about_us')
+                                ->label(__('Identifiant de page (Clé)'))
+                                ->placeholder(__('Ex: about_us'))
                                 ->required()
                                 ->disabled(fn (string $operation): bool => $operation === 'edit'),
 
                             Select::make('locale')
-                                ->label('Langue')
+                                ->label(__('Langue'))
                                 ->options([
-                                    'fr' => 'Français (FR)',
-                                    'en' => 'Anglais (EN)',
-                                    'pt' => 'Portugais du Brésil (PT)',
+                                    'fr' => __('Français (FR)'),
+                                    'en' => __('Anglais (EN)'),
+                                    'pt' => __('Portugais du Brésil (PT)'),
                                 ])
                                 ->default('fr')
                                 ->required(),
 
                             Toggle::make('is_published')
-                                ->label('Publié sur le site')
+                                ->label(__('Publié sur le site'))
                                 ->default(true)
                                 ->inline(false)
                                 ->required(),
                         ]),
 
                         TextInput::make('title')
-                            ->label('Titre principal de la page')
+                            ->label(__('Titre principal de la page'))
                             ->required()
                             ->maxLength(190),
 
                         RichEditor::make('body')
-                            ->label('Contenu complet de la page')
+                            ->label(__('Contenu complet de la page'))
                             ->required()
                             ->toolbarButtons([
                                 'bold',

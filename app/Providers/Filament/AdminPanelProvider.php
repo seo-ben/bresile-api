@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\SetAdminLocale;
+use App\Support\AdminPermissionRegistry;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -36,13 +38,14 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->userMenuItems([
                 MenuItem::make()
-                    ->label('Portail Public Brasil·É')
+                    ->label(fn () => __('Portail Public Brasil·É'))
                     ->url('http://localhost:5173', shouldOpenInNewTab: true)
                     ->icon('heroicon-o-arrow-top-right-on-square'),
                 MenuItem::make()
-                    ->label('Piste d’Audit & Sécurité')
+                    ->label(fn () => __('Piste d’Audit & Sécurité'))
                     ->url('/admin/audit-logs')
-                    ->icon('heroicon-o-shield-check'),
+                    ->icon('heroicon-o-shield-check')
+                    ->visible(fn (): bool => AdminPermissionRegistry::canCurrentAccessModule('audit_logs')),
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
@@ -55,6 +58,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('filament.components.topbar-actions')
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+                fn () => view('filament.components.login-locale-switcher')
             )
             ->colors([
                 'primary' => Color::Emerald,
@@ -76,6 +83,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                SetAdminLocale::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,

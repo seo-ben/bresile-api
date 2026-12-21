@@ -18,34 +18,34 @@ class ClassGroupsTable
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Promotion / Classe')
+                    ->label(__('Promotion / Classe'))
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
 
                 TextColumn::make('level.name')
-                    ->label('Niveau CECRL')
+                    ->label(__('Niveau CECRL'))
                     ->badge()
                     ->color('emerald')
                     ->sortable(),
 
                 TextColumn::make('study_mode')
-                    ->label('Modalité')
+                    ->label(__('Modalité'))
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
-                        'in_person_brazil' => 'Présentiel Brésil',
-                        'remote_home_country' => 'En Ligne',
+                        'in_person_brazil' => __('Présentiel Brésil'),
+                        'remote_home_country' => __('En Ligne'),
                         default => ucfirst($state ?? ''),
                     })
                     ->color('sky'),
 
                 TextColumn::make('city.name')
-                    ->label('Ville Brésil')
-                    ->default('En ligne')
+                    ->label(__('Ville Brésil'))
+                    ->default(__('En ligne'))
                     ->icon('heroicon-m-map-pin'),
 
                 TextColumn::make('teacher')
-                    ->label('Professeur')
+                    ->label(__('Professeur'))
                     ->state(function (ClassGroup $record): string {
                         $profile = $record->teacher?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -53,52 +53,52 @@ class ClassGroupsTable
                         }
                         return $record->teacher?->email ?? 'Non assigné';
                     })
-                    ->default('Non assigné'),
+                    ->default(__('Non assigné')),
 
                 TextColumn::make('rhythm')
-                    ->label('Rythme')
+                    ->label(__('Rythme'))
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
-                        'day' => 'Jour (Intensif)',
-                        'evening' => 'Soir (Régulier)',
+                        'day' => __('Jour (Intensif)'),
+                        'evening' => __('Soir (Régulier)'),
                         default => $state ?? '',
                     })
                     ->color('gray'),
 
                 TextColumn::make('starts_on')
-                    ->label('Début')
+                    ->label(__('Début'))
                     ->date('d/m/Y')
                     ->sortable(),
 
                 TextColumn::make('ends_on')
-                    ->label('Fin')
+                    ->label(__('Fin'))
                     ->date('d/m/Y')
                     ->sortable(),
 
                 IconColumn::make('is_active')
-                    ->label('Actif')
+                    ->label(__('Actif'))
                     ->boolean(),
             ])
             ->defaultSort('starts_on', 'desc')
             ->recordAction(EditAction::class)
             ->filters([
                 SelectFilter::make('level_id')
-                    ->label('Filtrer par Niveau')
+                    ->label(__('Filtrer par Niveau'))
                     ->relationship('level', 'name'),
             ])
             ->recordActions([
                 EditAction::make()
-                    ->label('Gérer Promotion')
+                    ->label(__('Gérer Promotion'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading(fn (\App\Models\ClassGroup $record) => "Modifier Promotion — {$record->name}")
-                    ->modalDescription('Mettez à jour les paramètres de la classe et son calendrier.')
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(fn (\App\Models\ClassGroup $record) => __('Modifier Promotion — :name', ['name' => $record->name]))
+                    ->modalDescription(__('Mettez à jour les paramètres de la classe et son calendrier.'))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('2xl'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

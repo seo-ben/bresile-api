@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\AppSettings;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\AppSettings\Pages\CreateAppSetting;
 use App\Filament\Resources\AppSettings\Pages\EditAppSetting;
 use App\Filament\Resources\AppSettings\Pages\ListAppSettings;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class AppSettingResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Configuration & CMS";
     protected static ?int $navigationSort = 5;
 

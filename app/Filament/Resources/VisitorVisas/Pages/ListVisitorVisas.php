@@ -19,12 +19,12 @@ class ListVisitorVisas extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouveau Dossier Visa Visiteur')
+                ->label(__('Nouveau Dossier Visa Visiteur'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Nouveau Dossier de Visa Visiteur')
-                ->modalDescription('Rattachez un étudiant et son inscription pour le suivi du Visa Visiteur (VIVIS).')
-                ->modalSubmitActionLabel('Créer le Dossier Visa')
-                ->modalCancelActionLabel('Annuler')
+                ->modalHeading(__('Nouveau Dossier de Visa Visiteur'))
+                ->modalDescription(__('Rattachez un étudiant et son inscription pour le suivi du Visa Visiteur (VIVIS).'))
+                ->modalSubmitActionLabel(__('Créer le Dossier Visa'))
+                ->modalCancelActionLabel(__('Annuler'))
                 ->modalWidth('2xl')
                 ->createAnother(false),
         ];

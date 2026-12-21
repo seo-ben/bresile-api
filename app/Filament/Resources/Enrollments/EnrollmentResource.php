@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Enrollments;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\Enrollments\Pages\CreateEnrollment;
 use App\Filament\Resources\Enrollments\Pages\EditEnrollment;
 use App\Filament\Resources\Enrollments\Pages\ListEnrollments;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class EnrollmentResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Inscriptions & Visas";
     protected static ?int $navigationSort = 1;
 
@@ -32,7 +38,7 @@ class EnrollmentResource extends Resource
     public static function getRecordTitle(?\Illuminate\Database\Eloquent\Model $record): ?string
     {
         if (! $record) {
-            return 'Dossier d’Inscription';
+            return __('Dossier d’Inscription');
         }
 
         $profile = $record->student?->profile;

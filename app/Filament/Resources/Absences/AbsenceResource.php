@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Absences;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\Absences\Pages\CreateAbsence;
 use App\Filament\Resources\Absences\Pages\EditAbsence;
 use App\Filament\Resources\Absences\Pages\ListAbsences;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class AbsenceResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Pédagogie & Classes";
     protected static ?int $navigationSort = 4;
 

@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\StudentRequests;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\StudentRequests\Pages\CreateStudentRequest;
 use App\Filament\Resources\StudentRequests\Pages\EditStudentRequest;
 use App\Filament\Resources\StudentRequests\Pages\ListStudentRequests;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class StudentRequestResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Inscriptions & Visas";
     protected static ?int $navigationSort = 4;
 

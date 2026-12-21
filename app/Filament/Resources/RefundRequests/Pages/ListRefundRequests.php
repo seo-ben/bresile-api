@@ -19,10 +19,10 @@ class ListRefundRequests extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouveau Dossier Remboursement')
+                ->label(__('Nouveau Dossier Remboursement'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Ouvrir une Demande de Remboursement')
-                ->modalDescription('Initiez le dossier de restitution des fonds selon la garantie consulaire 85%.')
+                ->modalHeading(__('Ouvrir une Demande de Remboursement'))
+                ->modalDescription(__('Initiez le dossier de restitution des fonds selon la garantie consulaire 85%.'))
                 ->modalWidth('3xl')
                 ->createAnother(false),
         ];

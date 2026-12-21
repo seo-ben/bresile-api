@@ -19,9 +19,9 @@ class ListExams extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouvel Examen')
+                ->label(__('Nouvel Examen'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Créer une Nouvelle Épreuve d’Examen')
+                ->modalHeading(__('Créer une Nouvelle Épreuve d’Examen'))
                 ->modalWidth('2xl')
                 ->createAnother(false),
         ];

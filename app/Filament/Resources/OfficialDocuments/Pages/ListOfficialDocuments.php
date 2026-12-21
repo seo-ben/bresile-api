@@ -20,11 +20,11 @@ class ListOfficialDocuments extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Envoyer un Document Officiel')
+                ->label(__('Envoyer un Document Officiel'))
                 ->icon('heroicon-m-document-arrow-up')
-                ->modalHeading('Envoyer un Document Officiel à un Étudiant')
-                ->modalSubmitActionLabel('Envoyer à l’étudiant')
-                ->modalCancelActionLabel('Annuler')
+                ->modalHeading(__('Envoyer un Document Officiel à un Étudiant'))
+                ->modalSubmitActionLabel(__('Envoyer à l’étudiant'))
+                ->modalCancelActionLabel(__('Annuler'))
                 ->modalWidth('2xl')
                 ->createAnother(false)
                 ->using(function (array $data) {
@@ -36,8 +36,8 @@ class ListOfficialDocuments extends ListRecords
                 })
                 ->successNotification(
                     Notification::make()
-                        ->title('Document envoyé à l’étudiant')
-                        ->body('Le fichier est désormais téléchargeable dans son espace étudiant.')
+                        ->title(__('Document envoyé à l’étudiant'))
+                        ->body(__('Le fichier est désormais téléchargeable dans son espace étudiant.'))
                         ->success()
                 ),
         ];

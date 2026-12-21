@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\AdminLocaleService;
 use App\Services\CurrencyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -112,3 +113,8 @@ Route::get('/admin/switch-currency/{currency}', function (string $currency) {
     CurrencyService::setActiveCurrency($currency);
     return back();
 })->middleware(['web'])->name('admin.switch-currency');
+
+Route::get('/admin/switch-locale/{locale}', function (string $locale) {
+    AdminLocaleService::setLocale($locale);
+    return back();
+})->middleware(['web'])->name('admin.switch-locale');

@@ -19,7 +19,7 @@ class ListPartnerUniversities extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Ajouter une Université / École')
+                ->label(__('Ajouter une Université / École'))
                 ->icon('heroicon-m-plus'),
         ];
     }

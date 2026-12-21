@@ -16,20 +16,20 @@ class BrazilCitiesTable
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Ville')
+                    ->label(__('Ville'))
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
 
                 TextColumn::make('state_code')
-                    ->label('État (Sigle)')
+                    ->label(__('État (Sigle)'))
                     ->badge()
                     ->color('info')
                     ->searchable()
                     ->sortable(),
 
                 IconColumn::make('is_available')
-                    ->label('Disponible')
+                    ->label(__('Disponible'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -37,18 +37,18 @@ class BrazilCitiesTable
                     ->falseColor('danger'),
 
                 TextColumn::make('position')
-                    ->label('Ordre d’affichage')
+                    ->label(__('Ordre d’affichage'))
                     ->numeric()
                     ->sortable(),
 
                 TextColumn::make('created_at')
-                    ->label('Créé le')
+                    ->label(__('Créé le'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('updated_at')
-                    ->label('Modifié le')
+                    ->label(__('Modifié le'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -57,16 +57,16 @@ class BrazilCitiesTable
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Modifier')
+                    ->label(__('Modifier'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading(fn (\App\Models\BrazilCity $record) => "Modifier Ville — {$record->name}")
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(fn (\App\Models\BrazilCity $record) => __('Modifier Ville — :name', ['name' => $record->name]))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('lg'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

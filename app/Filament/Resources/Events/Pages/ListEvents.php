@@ -14,9 +14,9 @@ class ListEvents extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Publier un Événement')
+                ->label(__('Publier un Événement'))
                 ->icon('heroicon-m-plus-circle')
-                ->modalHeading('Nouvel Événement')
+                ->modalHeading(__('Nouvel Événement'))
                 ->modalWidth('3xl'),
         ];
     }

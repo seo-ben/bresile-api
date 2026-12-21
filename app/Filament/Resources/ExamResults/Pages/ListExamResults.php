@@ -19,9 +19,9 @@ class ListExamResults extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Enregistrer une Note')
+                ->label(__('Enregistrer une Note'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Saisie d’une Note d’Examen')
+                ->modalHeading(__('Saisie d’une Note d’Examen'))
                 ->modalWidth('2xl')
                 ->createAnother(false),
         ];

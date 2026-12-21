@@ -17,7 +17,7 @@ class ExamResultsTable
         return $table
             ->columns([
                 TextColumn::make('enrollment.student')
-                    ->label('Étudiant / Candidat')
+                    ->label(__('Étudiant / Candidat'))
                     ->state(function (ExamResult $record): string {
                         $profile = $record->enrollment?->student?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -29,15 +29,15 @@ class ExamResultsTable
                     ->weight('bold'),
 
                 TextColumn::make('exam.title')
-                    ->label('Épreuve / Examen')
+                    ->label(__('Épreuve / Examen'))
                     ->description(fn (ExamResult $record): string => $record->exam?->level?->name ?? '')
                     ->searchable(),
 
                 TextColumn::make('score')
-                    ->label('Note')
+                    ->label(__('Note'))
                     ->formatStateUsing(function ($state, ExamResult $record): string {
                         if ($record->is_absent) {
-                            return 'Absent';
+                            return __('Absent');
                         }
                         $max = $record->exam?->max_score ?? 20;
                         return "{$state} / {$max}";
@@ -47,7 +47,7 @@ class ExamResultsTable
                     ->alignEnd(),
 
                 TextColumn::make('recorded_at')
-                    ->label('Date d’Évaluation')
+                    ->label(__('Date d’Évaluation'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
@@ -55,9 +55,9 @@ class ExamResultsTable
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Modifier Note')
+                    ->label(__('Modifier Note'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading('Modifier la Note d’Examen')
+                    ->modalHeading(__('Modifier la Note d’Examen'))
                     ->modalWidth('2xl'),
             ])
             ->toolbarActions([

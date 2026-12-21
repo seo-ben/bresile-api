@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Enrollment;
+use App\Support\AdminPermissionRegistry;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -15,11 +16,17 @@ class LatestEnrollmentsWidget extends TableWidget
 
     protected int | string | array $columnSpan = 'full';
 
+    public static function canView(): bool
+    {
+        return AdminPermissionRegistry::canCurrentAccessModule('enrollments')
+            || AdminPermissionRegistry::currentHasCapability('view_dashboard_enrollments_stats');
+    }
+
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Dernières Inscriptions & Dossiers Étudiants')
-            ->description('Suivi en temps réel des apprenants inscrits pour la mobilité au Brésil')
+            ->heading(__('Dernières Inscriptions & Dossiers Étudiants'))
+            ->description(__('Suivi en temps réel des apprenants inscrits pour la mobilité au Brésil'))
             ->query(
                 Enrollment::query()
                     ->with(['student.profile', 'level', 'city'])
@@ -29,7 +36,7 @@ class LatestEnrollmentsWidget extends TableWidget
             ->defaultPaginationPageOption(5)
             ->columns([
                 TextColumn::make('student')
-                    ->label('Étudiant')
+                    ->label(__('Étudiant'))
                     ->state(function (Enrollment $record): string {
                         $profile = $record->student?->profile;
                         if ($profile && ($profile->first_name || $profile->last_name)) {
@@ -37,7 +44,7 @@ class LatestEnrollmentsWidget extends TableWidget
                         }
                         return $record->student?->email ?? 'Candidat';
                     })
-                    ->description(fn (Enrollment $record): string => $record->student?->email ?? '')
+                    ->description(fn (Enrollment $record): string => AdminPermissionRegistry::currentHasCapability('view_student_contacts') ? ($record->student?->email ?? '') : '')
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->whereHas('student', function ($q) use ($search) {
                             $q->where('email', 'like', "%{$search}%");
@@ -45,22 +52,22 @@ class LatestEnrollmentsWidget extends TableWidget
                     }),
 
                 TextColumn::make('level.name')
-                    ->label('Niveau Langue')
+                    ->label(__('Niveau Langue'))
                     ->badge()
                     ->color('emerald'),
 
                 TextColumn::make('city.name')
-                    ->label('Destination Brésil')
+                    ->label(__('Destination Brésil'))
                     ->icon('heroicon-m-map-pin')
-                    ->default('Non assignée'),
+                    ->default(__('Non assignée')),
 
                 TextColumn::make('rhythm')
-                    ->label('Rythme')
+                    ->label(__('Rythme'))
                     ->badge()
                     ->color('gray'),
 
                 TextColumn::make('status')
-                    ->label('Statut')
+                    ->label(__('Statut'))
                     ->badge()
                     ->color(fn (?string $state): string => match ($state) {
                         'active' => 'success',
@@ -70,22 +77,23 @@ class LatestEnrollmentsWidget extends TableWidget
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
-                        'active' => 'Actif',
-                        'pending' => 'En attente',
-                        'completed' => 'Terminé',
-                        'canceled' => 'Annulé',
+                        'active' => __('Actif'),
+                        'pending' => __('En attente'),
+                        'completed' => __('Terminé'),
+                        'canceled' => __('Annulé'),
                         default => ucfirst($state ?? 'Inconnu'),
                     }),
 
                 TextColumn::make('created_at')
-                    ->label('Date Inscription')
+                    ->label(__('Date Inscription'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->recordActions([
                 Action::make('view')
-                    ->label('Voir Dossier')
+                    ->label(__('Voir Dossier'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
+                    ->visible(fn (): bool => AdminPermissionRegistry::canCurrentAccessModule('enrollments'))
                     ->url(fn (Enrollment $record): string => url("/admin/enrollments/{$record->id}/edit")),
             ]);
     }

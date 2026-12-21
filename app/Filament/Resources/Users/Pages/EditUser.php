@@ -16,7 +16,7 @@ class EditUser extends EditRecord
     {
         $profile = $this->record->profile;
         if ($profile && ($profile->first_name || $profile->last_name)) {
-            return "Compte — " . trim("{$profile->first_name} {$profile->last_name}");
+            return __('Compte — :name', ['name' => trim("{$profile->first_name} {$profile->last_name}")]);
         }
         return "Compte — " . $this->record->email;
     }
@@ -24,7 +24,7 @@ class EditUser extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->label('Supprimer'),
+            DeleteAction::make()->label(__('Supprimer')),
             ForceDeleteAction::make(),
             RestoreAction::make(),
         ];

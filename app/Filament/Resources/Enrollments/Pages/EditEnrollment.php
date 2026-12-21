@@ -19,13 +19,13 @@ class EditEnrollment extends EditRecord
 
         $levelName = $this->record->level?->name ?? '';
 
-        return "Dossier d’Inscription — {$studentName}" . ($levelName ? " ({$levelName})" : '');
+        return __('Dossier d’Inscription — :student', ['student' => $studentName]) . ($levelName ? " ({$levelName})" : '');
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->label('Supprimer Dossier'),
+            DeleteAction::make()->label(__('Supprimer Dossier')),
         ];
     }
 }

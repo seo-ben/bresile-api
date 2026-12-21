@@ -18,44 +18,44 @@ class ExamForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Configuration de l’Épreuve')
-                    ->description('Détails de l’examen et affectation académique.')
+                Section::make(__('Configuration de l’Épreuve'))
+                    ->description(__('Détails de l’examen et affectation académique.'))
                     ->schema([
                         TextInput::make('title')
-                            ->label('Intitulé de l’Épreuve')
-                            ->placeholder('Ex: Évaluation Finale Écrite — A1')
+                            ->label(__('Intitulé de l’Épreuve'))
+                            ->placeholder(__('Ex: Évaluation Finale Écrite — A1'))
                             ->required(),
 
                         Grid::make(2)->schema([
                             Select::make('level_id')
-                                ->label('Niveau CECRL')
+                                ->label(__('Niveau CECRL'))
                                 ->options(Level::pluck('name', 'id'))
                                 ->searchable()
                                 ->preload()
                                 ->required(),
 
                             Select::make('class_group_id')
-                                ->label('Classe / Promotion')
+                                ->label(__('Classe / Promotion'))
                                 ->options(ClassGroup::pluck('name', 'id'))
                                 ->searchable()
                                 ->preload()
-                                ->placeholder('Toutes les promotions de ce niveau'),
+                                ->placeholder(__('Toutes les promotions de ce niveau')),
                         ]),
 
                         Grid::make(3)->schema([
                             DatePicker::make('exam_date')
-                                ->label('Date de l’Examen')
+                                ->label(__('Date de l’Examen'))
                                 ->default(now())
                                 ->required(),
 
                             TextInput::make('max_score')
-                                ->label('Note Maximale (Barème)')
+                                ->label(__('Note Maximale (Barème)'))
                                 ->numeric()
                                 ->default(20.0)
                                 ->required(),
 
                             TextInput::make('weight')
-                                ->label('Coefficient')
+                                ->label(__('Coefficient'))
                                 ->numeric()
                                 ->default(1.0)
                                 ->required(),

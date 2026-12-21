@@ -16,7 +16,7 @@ class LevelsTable
         return $table
             ->columns([
                 TextColumn::make('code')
-                    ->label('Niveau CECRL')
+                    ->label(__('Niveau CECRL'))
                     ->badge()
                     ->color('emerald')
                     ->searchable()
@@ -24,17 +24,17 @@ class LevelsTable
                     ->weight('bold'),
 
                 TextColumn::make('name')
-                    ->label('Intitulé de la Formation')
+                    ->label(__('Intitulé de la Formation'))
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('position')
-                    ->label('Ordre dans le cursus')
+                    ->label(__('Ordre dans le cursus'))
                     ->numeric()
                     ->sortable(),
 
                 IconColumn::make('is_active')
-                    ->label('Ouvert aux inscriptions')
+                    ->label(__('Ouvert aux inscriptions'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -45,16 +45,16 @@ class LevelsTable
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Gérer Niveau & Tarifs')
+                    ->label(__('Gérer Niveau & Tarifs'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading(fn (\App\Models\Level $record) => "Modifier Niveau — {$record->name}")
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(fn (\App\Models\Level $record) => __('Modifier Niveau — :name', ['name' => $record->name]))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('lg'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->label('Supprimer la sélection'),
+                    DeleteBulkAction::make()->label(__('Supprimer la sélection')),
                 ]),
             ]);
     }

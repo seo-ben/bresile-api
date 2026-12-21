@@ -16,17 +16,17 @@ class LevelOffersTable
         return $table
             ->columns([
                 TextColumn::make('level.name')
-                    ->label('Niveau de Langue')
+                    ->label(__('Niveau de Langue'))
                     ->weight('bold')
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('study_mode')
-                    ->label('Modalité d’Études')
+                    ->label(__('Modalité d’Études'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'in_person_brazil'    => '🇧🇷 Présentiel Brésil (VITEM IV)',
-                        'visitor_visa_brazil' => '🇧🇷 Présentiel Brésil (Visa Visiteur)',
-                        'remote_home_country' => '💻 En Ligne Direct',
+                        'in_person_brazil'    => __('🇧🇷 Présentiel Brésil (VITEM IV)'),
+                        'visitor_visa_brazil' => __('🇧🇷 Présentiel Brésil (Visa Visiteur)'),
+                        'remote_home_country' => __('💻 En Ligne Direct'),
                         default => $state,
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -36,20 +36,20 @@ class LevelOffersTable
                         default => 'gray',
                     }),
                 TextColumn::make('service_fee')
-                    ->label('Frais de Service')
+                    ->label(__('Frais de Service'))
                     ->state(fn ($record): string => \App\Services\CurrencyService::formatInActiveCurrency((float) ($record->service_fee ?? 0), $record->currency ?? 'EUR'))
                     ->description(fn ($record): string => \App\Services\CurrencyService::formatSubEquivalents((float) ($record->service_fee ?? 0), $record->currency ?? 'EUR'))
                     ->weight('bold')
                     ->color('info')
                     ->sortable(),
                 TextColumn::make('base_price')
-                    ->label('Scolarité (Jour)')
+                    ->label(__('Scolarité (Jour)'))
                     ->state(fn ($record): string => \App\Services\CurrencyService::formatInActiveCurrency((float) $record->base_price, $record->currency ?? 'EUR'))
                     ->description(fn ($record): string => $record->day_schedule_label ? ($record->day_schedule_label . ' · ' . \App\Services\CurrencyService::formatSubEquivalents((float) $record->base_price, $record->currency ?? 'EUR')) : \App\Services\CurrencyService::formatSubEquivalents((float) $record->base_price, $record->currency ?? 'EUR'))
                     ->weight('bold')
                     ->sortable(),
                 TextColumn::make('evening_base_price')
-                    ->label('Scolarité (Soir)')
+                    ->label(__('Scolarité (Soir)'))
                     ->state(function ($record): string {
                         if (! $record->evening_enabled || ! $record->evening_base_price) {
                             return '—';
@@ -65,7 +65,7 @@ class LevelOffersTable
                     ->badge(fn ($record): bool => (bool) ($record->evening_enabled && $record->evening_base_price))
                     ->color('warning'),
                 TextColumn::make('installments_summary')
-                    ->label('3 Tranches (Admin)')
+                    ->label(__('3 Tranches (Admin)'))
                     ->state(function ($record): string {
                         if ($record->installment_1_amount || $record->installment_2_amount || $record->installment_3_amount) {
                             $curr = $record->currency ?? 'EUR';
@@ -79,16 +79,16 @@ class LevelOffersTable
                     ->color(fn ($record): string => ($record->installment_1_amount || $record->installment_2_amount || $record->installment_3_amount) ? 'primary' : 'gray')
                     ->badge(),
                 TextColumn::make('currency')
-                    ->label('Devise')
+                    ->label(__('Devise'))
                     ->badge(),
                 IconColumn::make('is_available')
-                    ->label('Disponible')
+                    ->label(__('Disponible'))
                     ->boolean(),
                 IconColumn::make('is_active')
-                    ->label('Actif')
+                    ->label(__('Actif'))
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->label('Date de création')
+                    ->label(__('Date de création'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -99,11 +99,11 @@ class LevelOffersTable
             ->recordAction(EditAction::class)
             ->recordActions([
                 EditAction::make()
-                    ->label('Modifier Offre')
+                    ->label(__('Modifier Offre'))
                     ->icon('heroicon-m-pencil-square')
-                    ->modalHeading('Modifier l’Offre de Formation')
-                    ->modalSubmitActionLabel('Enregistrer les Modifications')
-                    ->modalCancelActionLabel('Annuler')
+                    ->modalHeading(__('Modifier l’Offre de Formation'))
+                    ->modalSubmitActionLabel(__('Enregistrer les Modifications'))
+                    ->modalCancelActionLabel(__('Annuler'))
                     ->modalWidth('2xl'),
             ])
             ->toolbarActions([

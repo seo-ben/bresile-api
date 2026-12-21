@@ -14,9 +14,9 @@ class ListUniversityCourses extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Ajouter un Cours')
+                ->label(__('Ajouter un Cours'))
                 ->icon('heroicon-m-plus-circle')
-                ->modalHeading('Nouveau Cours Universitaire')
+                ->modalHeading(__('Nouveau Cours Universitaire'))
                 ->modalWidth('3xl'),
         ];
     }

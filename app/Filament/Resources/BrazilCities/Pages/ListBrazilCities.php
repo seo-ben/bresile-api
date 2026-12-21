@@ -29,20 +29,20 @@ class ListBrazilCities extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nouvelle Ville')
+                ->label(__('Nouvelle Ville'))
                 ->icon('heroicon-m-plus'),
 
             Action::make('importCsvExcel')
-                ->label('Importer CSV / Excel')
+                ->label(__('Importer CSV / Excel'))
                 ->icon('heroicon-m-arrow-up-tray')
                 ->color('primary')
-                ->modalHeading('Importer des Villes au Brésil')
-                ->modalDescription('Téléversez un fichier CSV (.csv) ou Excel (.xlsx) pour importer ou mettre à jour la liste des villes d’accueil.')
-                ->modalSubmitActionLabel('Lancer l’importation')
+                ->modalHeading(__('Importer des Villes au Brésil'))
+                ->modalDescription(__('Téléversez un fichier CSV (.csv) ou Excel (.xlsx) pour importer ou mettre à jour la liste des villes d’accueil.'))
+                ->modalSubmitActionLabel(__('Lancer l’importation'))
                 ->modalIcon('heroicon-o-arrow-up-tray')
                 ->form([
                     FileUpload::make('file')
-                        ->label('Fichier (CSV ou Excel .xlsx)')
+                        ->label(__('Fichier (CSV ou Excel .xlsx)'))
                         ->required()
                         ->disk('local')
                         ->directory('imports')
@@ -53,14 +53,14 @@ class ListBrazilCities extends ListRecords
                             'application/vnd.ms-excel',
                             'application/octet-stream',
                         ])
-                        ->helperText('Glissez-déposez votre fichier .csv ou .xlsx ici.'),
+                        ->helperText(__('Glissez-déposez votre fichier .csv ou .xlsx ici.')),
 
                     Toggle::make('update_existing')
-                        ->label('Mettre à jour les villes si elles existent déjà (recherche par nom)')
+                        ->label(__('Mettre à jour les villes si elles existent déjà (recherche par nom)'))
                         ->default(true),
 
                     Placeholder::make('help_format')
-                        ->label('Structure du fichier attendu')
+                        ->label(__('Structure du fichier attendu'))
                         ->content(new HtmlString('
                             <div style="font-size: 12px; color: #334155; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">
                                 <strong>name,state_code,is_available,position</strong><br>
@@ -80,8 +80,8 @@ class ListBrazilCities extends ListRecords
 
                     if (!file_exists($fullPath)) {
                         Notification::make()
-                            ->title('Erreur')
-                            ->body('Le fichier téléversé est introuvable.')
+                            ->title(__('Erreur'))
+                            ->body(__('Le fichier téléversé est introuvable.'))
                             ->danger()
                             ->send();
                         return;
@@ -174,22 +174,22 @@ class ListBrazilCities extends ListRecords
                         Storage::disk('local')->delete($relativeFilePath);
 
                         Notification::make()
-                            ->title('Importation terminée avec succès')
-                            ->body("{$createdCount} nouvelle(s) ville(s) ajoutée(s), {$updatedCount} mise(s) à jour" . ($skippedCount > 0 ? ", {$skippedCount} ignorée(s)." : "."))
+                            ->title(__('Importation terminée avec succès'))
+                            ->body(__(':created nouvelle(s) ville(s) ajoutée(s), :updated mise(s) à jour', ['created' => $createdCount, 'updated' => $updatedCount]) . ($skippedCount > 0 ? __(', :skipped ignorée(s).', ['skipped' => $skippedCount]) : '.'))
                             ->success()
                             ->send();
 
                     } catch (\Throwable $e) {
                         Notification::make()
-                            ->title('Échec de l’importation')
-                            ->body("Une erreur est survenue lors de la lecture du fichier : " . $e->getMessage())
+                            ->title(__('Échec de l’importation'))
+                            ->body(__("Une erreur est survenue lors de la lecture du fichier : ") . $e->getMessage())
                             ->danger()
                             ->send();
                     }
                 }),
 
             Action::make('downloadTemplate')
-                ->label('Télécharger Modèle CSV')
+                ->label(__('Télécharger Modèle CSV'))
                 ->icon('heroicon-m-arrow-down-tray')
                 ->color('gray')
                 ->action(function (): StreamedResponse {

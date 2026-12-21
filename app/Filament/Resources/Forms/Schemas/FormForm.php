@@ -16,13 +16,13 @@ class FormForm
             ->components([
                 Select::make('purpose')
                     ->options([
-            'registration' => 'Registration',
-            'payment_confirmation' => 'Payment confirmation',
-            'a1_brazil_request' => 'A1 brazil request',
-            'visa_application' => 'Visa application',
-            'refund_request' => 'Refund request',
-            'absence_justification' => 'Absence justification',
-            'other' => 'Other',
+            'registration' => __('Registration'),
+            'payment_confirmation' => __('Payment confirmation'),
+            'a1_brazil_request' => __('A1 brazil request'),
+            'visa_application' => __('Visa application'),
+            'refund_request' => __('Refund request'),
+            'absence_justification' => __('Absence justification'),
+            'other' => __('Other'),
         ])
                     ->required(),
                 TextInput::make('title')

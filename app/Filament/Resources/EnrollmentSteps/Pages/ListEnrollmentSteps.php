@@ -19,10 +19,10 @@ class ListEnrollmentSteps extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Ajouter une Étape')
+                ->label(__('Ajouter une Étape'))
                 ->icon('heroicon-m-plus')
-                ->modalHeading('Nouvelle Étape du Schéma')
-                ->modalSubmitActionLabel('Ajouter au schéma')
+                ->modalHeading(__('Nouvelle Étape du Schéma'))
+                ->modalSubmitActionLabel(__('Ajouter au schéma'))
                 ->modalWidth('3xl')
                 ->createAnother(false),
         ];

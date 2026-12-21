@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Exams;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\Exams\Pages\CreateExam;
 use App\Filament\Resources\Exams\Pages\EditExam;
 use App\Filament\Resources\Exams\Pages\ListExams;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class ExamResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Pédagogie & Classes";
     protected static ?int $navigationSort = 5;
 

@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\CmsContents;
 
+
+use App\Filament\Concerns\HasAdminPermissions;
+use App\Filament\Concerns\HasTranslatedResourceLabels;
 use App\Filament\Resources\CmsContents\Pages\CreateCmsContent;
 use App\Filament\Resources\CmsContents\Pages\EditCmsContent;
 use App\Filament\Resources\CmsContents\Pages\ListCmsContents;
@@ -16,6 +19,9 @@ use Filament\Tables\Table;
 
 class CmsContentResource extends Resource
 {
+    use HasAdminPermissions;
+    use HasTranslatedResourceLabels;
+
     protected static \UnitEnum|string|null $navigationGroup = "Configuration & CMS";
     protected static ?int $navigationSort = 3;
 

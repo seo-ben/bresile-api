@@ -175,7 +175,7 @@ class AcademicController extends Controller
                     'cover_image_url'      => $course->cover_image_path ? asset('storage/' . ltrim((string) $course->cover_image_path, '/')) : null,
                     'description'          => $desc,
                     'region'               => $course->region ?: ($course->university?->city ?? 'Brésil'),
-                    'study_mode'           => $course->study_mode ?: 'all',
+                    'study_mode'           => $course->study_mode === 'remote_home_country' ? 'remote_home_country' : 'in_person_brazil',
                     'duration_label'       => $duration,
                     'start_date'           => $course->start_date ? $course->start_date->format('d/m/Y') : null,
                     'max_seats'            => $maxSeats,
