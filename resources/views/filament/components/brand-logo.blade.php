@@ -9,10 +9,10 @@
     $roleBadge = \App\Support\AdminPermissionRegistry::roleBadgeShort(\App\Support\AdminPermissionRegistry::currentUser()?->role ?? 'admin');
 @endphp
 
-<div style="display: flex; align-items: center; gap: 10px; height: 42px; max-height: 42px; overflow: hidden;">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px; max-height: 44px; overflow: hidden;">
     <img src="{{ $logoUrl }}" 
          alt="{{ $siteName }}" 
-         style="height: 38px; width: auto; max-height: 38px; max-width: 48px; object-fit: contain; display: block; flex-shrink: 0;" />
+         style="height: 40px; width: auto; max-height: 40px; max-width: 72px; object-fit: contain; display: block; flex-shrink: 0; border-radius: 6px;" />
     <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.15; justify-content: center;">
         <div style="display: flex; align-items: center; gap: 6px;">
             <span style="font-size: 1.1rem; font-weight: 900; letter-spacing: -0.02em; color: #0f172a;">{{ $siteName }}</span>
