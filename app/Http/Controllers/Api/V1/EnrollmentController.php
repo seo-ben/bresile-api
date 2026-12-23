@@ -224,19 +224,20 @@ class EnrollmentController extends Controller
         }
 
         try {
+            $schoolFallback = \App\Services\SiteSettingsService::get()['site_name'] ?: 'Notre école';
             if ($needsAdminApproval) {
                 $notifTitle = 'Justificatif envoyé — En attente de validation';
-                $notifBody = "Votre justificatif de niveau précédent pour « {$course->title} » (" . ($course->university?->name ?? 'Brasil·É') . ") a bien été transmis. L’école va vérifier votre document avant de débloquer la suite de votre inscription.";
+                $notifBody = "Votre justificatif de niveau précédent pour « {$course->title} » (" . ($course->university?->name ?? $schoolFallback) . ") a bien été transmis. L’école va vérifier votre document avant de débloquer la suite de votre inscription.";
                 $notifTab = 'courses';
                 $notifIcon = 'fa-file-shield';
             } elseif ($isSwitchingCourse) {
                 $notifTitle = 'Changement de cours confirmé';
-                $notifBody = "Vous avez laissé « " . ($previousCourseTitle ?? 'votre ancien cours') . " » pour rejoindre « {$course->title} » (" . ($course->university?->name ?? 'Brasil·É') . ").";
+                $notifBody = "Vous avez laissé « " . ($previousCourseTitle ?? 'votre ancien cours') . " » pour rejoindre « {$course->title} » (" . ($course->university?->name ?? $schoolFallback) . ").";
                 $notifTab = 'payments';
                 $notifIcon = 'fa-right-left';
             } else {
                 $notifTitle = 'Cours sélectionné — Place réservée pendant 12h';
-                $notifBody = "Vous avez sélectionné « {$course->title} » (" . ($course->university?->name ?? 'Brasil·É') . "). Votre place est réservée pendant 12 heures : finalisez votre paiement dans l’onglet Paiements pour confirmer définitivement votre place.";
+                $notifBody = "Vous avez sélectionné « {$course->title} » (" . ($course->university?->name ?? $schoolFallback) . "). Votre place est réservée pendant 12 heures : finalisez votre paiement dans l’onglet Paiements pour confirmer définitivement votre place.";
                 $notifTab = 'payments';
                 $notifIcon = 'fa-hourglass-half';
             }

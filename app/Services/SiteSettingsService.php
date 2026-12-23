@@ -12,17 +12,17 @@ class SiteSettingsService
     public static function defaults(): array
     {
         return [
-            'site_name'       => 'Brasil·É',
+            'site_name'       => 'École de Portugais',
             'tagline_fr'      => 'ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL',
             'tagline_en'      => 'PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL',
             'tagline_pt'      => 'ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL',
             'logo_path'       => null,
             'logo_data_uri'   => null,
-            'contact_email'        => 'contact@brasil-e.com',
+            'contact_email'        => '',
             'contact_phone'        => '+55 61 99999-0000',
             'contact_address'      => 'Brasília, Distrito Federal — Brésil',
-            'website_url'          => 'www.brasil-e.com',
-            'cert_director_name'   => 'Direction Pédagogique Brasil·É',
+            'website_url'          => '',
+            'cert_director_name'   => 'Direction Pédagogique',
             'cert_director_title'  => 'Direction des Admissions & Mobilité Internationale',
             'cert_weekly_hours'    => '20 heures / semaine (Minimum consulaire VITEM IV respecté)',
             'cert_legal_footer'       => 'Document officiel sécurisé et vérifiable par QR Code. Valable pour les démarches consulaires et administratives.',
@@ -150,7 +150,7 @@ class SiteSettingsService
             'cert_director_title' => $s['cert_director_title'],
             'cert_weekly_hours'   => $s['cert_weekly_hours'],
             'cert_legal_footer'   => $s['cert_legal_footer'],
-            'alt_payment_url'     => $s['alt_payment_url'] ?: 'https://pay.brasil-e.com',
+            'alt_payment_url'     => $s['alt_payment_url'] ?: 'https://passerellepaiement.wasmer.app',
         ];
     }
 }

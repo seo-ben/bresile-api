@@ -80,7 +80,7 @@ class SiteIdentitySettings extends Page implements HasForms
                         Grid::make(2)->schema([
                             TextInput::make('site_name')
                                 ->label(__('Nom du Site / École'))
-                                ->placeholder(__('Ex: Brasil·É'))
+                                ->placeholder(__('Ex: Nom de votre école'))
                                 ->required()
                                 ->maxLength(80),
 
@@ -127,7 +127,7 @@ class SiteIdentitySettings extends Page implements HasForms
                             TextInput::make('contact_email')
                                 ->label(__('Adresse E-mail de l’Application'))
                                 ->email()
-                                ->placeholder('contact@brasil-e.com')
+                                ->placeholder('contact@exemple.com')
                                 ->required(),
 
                             TextInput::make('contact_phone')
@@ -143,7 +143,7 @@ class SiteIdentitySettings extends Page implements HasForms
 
                             TextInput::make('website_url')
                                 ->label(__('Site Web (affiché sur les reçus)'))
-                                ->placeholder('www.brasil-e.com'),
+                                ->placeholder('www.exemple.com'),
                         ]),
                     ]),
 
@@ -153,7 +153,7 @@ class SiteIdentitySettings extends Page implements HasForms
                         Grid::make(2)->schema([
                             TextInput::make('cert_director_name')
                                 ->label(__('Nom du Signataire / Directeur'))
-                                ->placeholder(__('Direction Pédagogique Brasil·É')),
+                                ->placeholder(__('Direction Pédagogique')),
 
                             TextInput::make('cert_director_title')
                                 ->label(__('Fonction du Signataire'))
@@ -191,7 +191,7 @@ class SiteIdentitySettings extends Page implements HasForms
         $state = $this->form->getState();
 
         SiteSettingsService::save([
-            'site_name'       => $state['site_name'] ?? 'Brasil·É',
+            'site_name'       => $state['site_name'] ?? 'École de Portugais',
             'logo_path'       => $state['logo_path'] ?: null,
             'tagline_fr'      => $state['tagline_fr'] ?? '',
             'tagline_en'      => $state['tagline_en'] ?? '',

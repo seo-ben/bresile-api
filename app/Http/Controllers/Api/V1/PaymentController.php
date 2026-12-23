@@ -226,7 +226,7 @@ class PaymentController extends Controller
                 enrollment: $enrollment,
                 amount: (float) $validated['amount'],
                 currency: (string) ($validated['currency'] ?? 'EUR'),
-                title: (string) ($validated['description'] ?? 'Paiement Scolarité Brasil·É'),
+                title: (string) ($validated['description'] ?? 'Paiement Scolarité'),
                 purpose: (string) ($validated['purpose'] ?? 'level_fee'),
                 frontendOrigin: $validated['frontend_origin'] ?? null,
                 serviceFeeAmount: (float) ($validated['service_fee_amount'] ?? 0)

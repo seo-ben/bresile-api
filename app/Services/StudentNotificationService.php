@@ -55,8 +55,8 @@ class StudentNotificationService
     {
         try {
             $site = SiteSettingsService::get();
-            $siteName = $site['site_name'] ?? 'Brasil·É';
-            $fromEmail = $site['contact_email'] ?? config('mail.from.address', 'contact@brasil-e.com');
+            $siteName = $site['site_name'] ?: 'École';
+            $fromEmail = $site['contact_email'] ?: config('mail.from.address', 'noreply@example.com');
             $frontendUrl = rtrim((string) config('app.frontend_url', env('FRONTEND_URL', 'https://bresile.wasmer.app')), '/');
             $portalUrl = $frontendUrl . '/portail' . ($actionTab && $actionTab !== 'overview' ? ('?tab=' . urlencode($actionTab)) : '');
 

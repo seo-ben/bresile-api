@@ -166,8 +166,8 @@ class AuthController extends Controller
             ]);
 
             $site = SiteSettingsService::get();
-            $siteName = $site['site_name'] ?? 'Brasil·É';
-            $fromEmail = $site['contact_email'] ?? config('mail.from.address', 'contact@brasil-e.com');
+            $siteName = $site['site_name'] ?: 'École de Portugais';
+            $fromEmail = $site['contact_email'] ?: config('mail.from.address', 'noreply@example.com');
 
             $frontendBase = rtrim((string) ($validated['frontend_url'] ?: config('app.frontend_url', 'https://bresile.wasmer.app')), '/');
             $resetLink = $frontendBase . '/mot-de-passe-oublie?email=' . urlencode($email) . '&code=' . urlencode($code);

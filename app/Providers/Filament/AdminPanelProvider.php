@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName(fn () => \App\Services\SiteSettingsService::get()['site_name'] ?: 'Brasil·É')
+            ->brandName(fn () => \App\Services\SiteSettingsService::get()['site_name'] ?: 'Administration')
             ->brandLogo(fn () => view('filament.components.brand-logo'))
             ->brandLogoHeight('3.2rem')
             ->favicon(fn () => \App\Services\SiteSettingsService::getLogoUrl())
@@ -38,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->userMenuItems([
                 MenuItem::make()
-                    ->label(fn () => __('Portail Public Brasil·É'))
+                    ->label(fn () => __('Portail Public'))
                     ->url('http://localhost:5173', shouldOpenInNewTab: true)
                     ->icon('heroicon-o-arrow-top-right-on-square'),
                 MenuItem::make()

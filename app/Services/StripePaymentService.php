@@ -26,7 +26,7 @@ class StripePaymentService
         float $amount,
         string $currency = 'EUR',
         ?int $installmentId = null,
-        string $description = 'Paiement scolarité Brasil·É',
+        string $description = 'Paiement scolarité',
         string $purpose = 'level_fee',
         float $serviceFeeAmount = 0.0
     ): array {
@@ -50,6 +50,7 @@ class StripePaymentService
 
         if ($stripeSecret) {
             Stripe::setApiKey($stripeSecret);
+            $siteName = SiteSettingsService::get()['site_name'] ?: 'École';
 
             $candidateDesc = "Candidat : {$user->email} • Réf : BE-2026-" . str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
             $lineItems = $isCombined
@@ -59,7 +60,7 @@ class StripePaymentService
                             'currency'     => $stripeCurrency,
                             'unit_amount'  => $toStripeUnit($serviceFeeAmount),
                             'product_data' => [
-                                'name'        => 'Brasil·É — Frais de service et d’inscription',
+                                'name'        => "{$siteName} — Frais de service et d’inscription",
                                 'description' => $candidateDesc,
                             ],
                         ],
@@ -70,7 +71,7 @@ class StripePaymentService
                             'currency'     => $stripeCurrency,
                             'unit_amount'  => $toStripeUnit($tuitionAmount),
                             'product_data' => [
-                                'name'        => "Brasil·É — {$description}",
+                                'name'        => "{$siteName} — {$description}",
                                 'description' => $candidateDesc,
                             ],
                         ],
@@ -83,7 +84,7 @@ class StripePaymentService
                             'currency'     => $stripeCurrency,
                             'unit_amount'  => $toStripeUnit($amount),
                             'product_data' => [
-                                'name'        => "Brasil·É — {$description}",
+                                'name'        => "{$siteName} — {$description}",
                                 'description' => $candidateDesc,
                             ],
                         ],

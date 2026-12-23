@@ -9,10 +9,10 @@
     try {
         $branding = \App\Services\SiteSettingsService::get();
         $logoUrl = \App\Services\SiteSettingsService::getLogoUrl($branding);
-        $siteName = $branding['site_name'] ?: 'Brasil·É';
+        $siteName = $branding['site_name'] ?: 'Administration';
     } catch (\Throwable) {
         $logoUrl = asset('logo.png');
-        $siteName = 'Brasil·É';
+        $siteName = 'Administration';
     }
 
     $homeUrl = url('/admin');

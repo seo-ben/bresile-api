@@ -24,7 +24,7 @@ class BankAccountForm
                     ->required(),
                 TextInput::make('account_holder')
                     ->label(__('Titulaire du compte'))
-                    ->default('Brasil·É Escola de Idiomas')
+                    ->default('Escola de Idiomas')
                     ->required(),
                 TextInput::make('account_number')
                     ->label(__('IBAN / Numéro de compte'))

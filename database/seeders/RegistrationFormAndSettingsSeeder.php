@@ -260,15 +260,15 @@ class RegistrationFormAndSettingsSeeder extends Seeder
             [
                 'setting_key' => 'site.branding',
                 'value_json'  => json_encode([
-                    'site_name'       => 'Brasil·É',
+                    'site_name'       => 'École de Portugais',
                     'tagline_fr'      => 'ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL',
                     'tagline_en'      => 'PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL',
                     'tagline_pt'      => 'ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL',
                     'logo_path'       => file_exists($defaultLogoDest) ? 'site_branding/logo.png' : null,
-                    'contact_email'   => 'contact@brasil-e.com',
+                    'contact_email'   => 'contact@exemple.com',
                     'contact_phone'   => '+55 61 99999-0000',
                     'contact_address' => 'Brasília, Distrito Federal — Brésil',
-                    'website_url'     => 'www.brasil-e.com',
+                    'website_url'     => 'www.exemple.com',
                 ], JSON_UNESCAPED_UNICODE),
                 'description' => 'Identité du site : Logo, nom, slogan multilingue (FR/EN/PT) et coordonnées de contact',
             ],
@@ -310,7 +310,7 @@ class RegistrationFormAndSettingsSeeder extends Seeder
             [
                 'label'          => 'Compte Principal Virement FCFA (UEMOA)',
                 'bank_name'      => 'Ecobank Bénin',
-                'account_holder' => 'Brasil·É Mobilité & Langue',
+                'account_holder' => 'Mobilité & Langue',
                 'account_number' => 'BJ0610100100145896321045',
                 'swift_bic'      => 'ECOCBJBJ',
                 'country_code'   => 'BJ',
@@ -321,7 +321,7 @@ class RegistrationFormAndSettingsSeeder extends Seeder
             [
                 'label'          => 'Compte International Virement Euros (€)',
                 'bank_name'      => 'Société Générale (Zone SEPA)',
-                'account_holder' => 'Brasil·É Escola & Mobilidade',
+                'account_holder' => 'Escola & Mobilidade',
                 'account_number' => 'FR7630006000011234567890189',
                 'swift_bic'      => 'SOGEFR2A',
                 'country_code'   => 'FR',
@@ -332,8 +332,8 @@ class RegistrationFormAndSettingsSeeder extends Seeder
             [
                 'label'          => 'Compte Brésil Pix / Real Brésilien (R$)',
                 'bank_name'      => 'Banco do Brasil',
-                'account_holder' => 'Brasil·É Escola de Idiomas LTDA',
-                'account_number' => 'PIX-BRASILE-DF-2026',
+                'account_holder' => 'Escola de Idiomas LTDA',
+                'account_number' => 'PIX-ESCOLA-DF-2026',
                 'swift_bic'      => 'BRASBRRJ',
                 'country_code'   => 'BR',
                 'currency'       => 'BRL',
@@ -356,10 +356,10 @@ class RegistrationFormAndSettingsSeeder extends Seeder
             DB::table('cms_contents')->insert([
                 'content_key'  => 'about_us',
                 'locale'       => 'fr',
-                'title'        => 'À propos de Brasil·É — Notre mission et nos engagements',
+                'title'        => 'À propos — Notre mission et nos engagements',
                 'body'         => <<<'HTML'
 <h2>Pourquoi nous avons créé ce projet</h2>
-<p><strong>Brasil·É</strong> est né d’un constat simple : de nombreux étudiants francophones et internationaux rêvent d’apprendre le portugais brésilien et de poursuivre leurs études ou projets professionnels au Brésil, mais se heurtent à des démarches consulaires complexes, à un manque de transparence financière et à l’absence d’un encadrement fiable sur place.</p>
+<p><strong>Notre école</strong> est née d’un constat simple : de nombreux étudiants francophones et internationaux rêvent d’apprendre le portugais brésilien et de poursuivre leurs études ou projets professionnels au Brésil, mais se heurtent à des démarches consulaires complexes, à un manque de transparence financière et à l’absence d’un encadrement fiable sur place.</p>
 <p>Notre mission est d’offrir une passerelle sérieuse, structurée et humaine entre votre pays d’origine et le Brésil, du premier cours de portugais jusqu’à votre installation et votre intégration universitaire ou professionnelle.</p>
 
 <h2>Une formation reconnue et un cadre officiel</h2>

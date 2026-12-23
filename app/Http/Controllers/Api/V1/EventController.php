@@ -375,6 +375,8 @@ class EventController extends Controller
         $successUrl = "{$frontendUrl}/portail?tab=events&event_payment=success&participation_id={$participation->id}&session_id={CHECKOUT_SESSION_ID}";
         $cancelUrl = "{$frontendUrl}/portail?tab=events&event_payment=cancelled";
 
+        $siteName = \App\Services\SiteSettingsService::get()['site_name'] ?: 'École';
+
         $stripeSecret = config('services.stripe.secret');
         if ($stripeSecret) {
             \Stripe\Stripe::setApiKey($stripeSecret);
@@ -386,7 +388,7 @@ class EventController extends Controller
                         'currency'     => $stripeCurrency,
                         'unit_amount'  => $unitAmount,
                         'product_data' => [
-                            'name'        => "Brasil·É — Invitation : {$event->title}",
+                            'name'        => "{$siteName} — Invitation : {$event->title}",
                             'description' => "Participant : {$user->email}",
                         ],
                     ],

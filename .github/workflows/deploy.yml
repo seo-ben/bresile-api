@@ -1,0 +1,82 @@
+name: Deploy Backend (FTP)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend-ftp-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build Laravel & Deploy via FTP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, xml, pdo_mysql, bcmath, zip, gd, curl
+          tools: composer:v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare temporary environment for build
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Install NPM dependencies & build assets
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          php artisan filament:assets
+
+      - name: Clean temporary files before FTP upload
+        run: |
+          php artisan config:clear
+          php artisan route:clear
+          php artisan view:clear
+          rm -f .env
+          rm -rf node_modules
+
+      - name: Deploy files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ./
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .env
+            .env.*
+            node_modules/**
+            tests/**
+            .phpunit*
+            Anybuild
+            AGENTS.md
+            CLAUDE.md
+            storage/logs/*.log
+            storage/app/public/**
+            storage/framework/cache/data/**
+            storage/framework/sessions/**
+            storage/framework/views/*.php

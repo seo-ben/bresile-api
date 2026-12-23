@@ -27,7 +27,7 @@ class AppSettingsTable
                         $key = $record->setting_key ?? '';
                         if ($key === 'site.branding') {
                             $d = is_array($state) ? $state : (json_decode((string) $state, true) ?: []);
-                            $name = $d['site_name'] ?? 'Brasil·É';
+                            $name = $d['site_name'] ?? 'École de Portugais';
                             $email = $d['contact_email'] ?? '';
                             $phone = $d['contact_phone'] ?? '';
                             return trim("{$name} • {$email} • {$phone}", ' •');

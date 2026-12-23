@@ -35,7 +35,7 @@ class EmailTemplateForm
 
                         TextInput::make('subject')
                             ->label(__('Objet du Message'))
-                            ->placeholder(__('Ex: Confirmation de votre inscription — Brasil-É'))
+                            ->placeholder(__('Ex: Confirmation de votre inscription'))
                             ->required(),
 
                         Select::make('sender_email_id')

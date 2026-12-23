@@ -189,8 +189,8 @@ class AcademicController extends Controller
                     'level_code'           => $course->level?->code,
                     'level_name'           => $course->level?->name ? ($lang !== 'fr' ? $this->translator->translate($course->level->name, $lang) : $course->level->name) : null,
                     'university_id'        => $course->partner_university_id,
-                    'university_sigle'     => $course->university?->sigle ?? 'Brasil·É',
-                    'university_name'      => $course->university?->name ?? 'Brasil·É',
+                    'university_sigle'     => $course->university?->sigle ?? (\App\Services\SiteSettingsService::get()['site_name'] ?: 'École'),
+                    'university_name'      => $course->university?->name ?? (\App\Services\SiteSettingsService::get()['site_name'] ?: 'École'),
                     'university_city'      => $course->university?->city ?? '',
                     'university_state'     => $course->university?->state ?? '',
                 ];
