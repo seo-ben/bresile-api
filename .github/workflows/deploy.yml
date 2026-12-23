@@ -33,8 +33,7 @@ jobs:
 
       - name: Prepare temporary environment for build
         run: |
-          cp .env.example .env
-          php artisan key:generate --ansi
+          php -r '$e = file_get_contents(".env.example"); $e = preg_replace("/^APP_KEY=.*/m", "APP_KEY=base64:" . base64_encode(random_bytes(32)), $e); file_put_contents(".env", $e);'
 
       - name: Install Composer dependencies
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
