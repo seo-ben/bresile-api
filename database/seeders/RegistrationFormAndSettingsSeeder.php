@@ -264,7 +264,7 @@ class RegistrationFormAndSettingsSeeder extends Seeder
                     'tagline_fr'      => 'ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL',
                     'tagline_en'      => 'PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL',
                     'tagline_pt'      => 'ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL',
-                    'logo_path'       => file_exists($defaultLogoDest) ? 'site_branding/logo.png' : null,
+                    'logo_path'       => null,
                     'contact_email'   => 'contact@educult.com.br',
                     'contact_phone'   => '+55 61 99999-0000',
                     'contact_address' => 'Brasília, Distrito Federal — Brésil',

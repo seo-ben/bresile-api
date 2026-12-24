@@ -112,11 +112,12 @@ class SiteSettingsService
         if (! empty($settings['logo_data_uri'])) {
             return url('/branding-logo') . '?v=' . substr(md5((string) $settings['logo_data_uri']), 0, 8);
         }
-        if (! empty($settings['logo_path'])) {
+        if (! empty($settings['logo_path']) && $settings['logo_path'] !== 'site_branding/logo.png') {
             return asset('storage/' . ltrim($settings['logo_path'], '/'));
         }
 
-        return asset('logo.png');
+        $ver = @filemtime(public_path('logo.png')) ?: '2';
+        return asset('logo.png') . '?v=' . $ver;
     }
 
     public static function getTaglineForLocale(string $lang = 'fr', ?array $settings = null): string

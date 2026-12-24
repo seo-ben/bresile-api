@@ -1,8 +1,17 @@
+@php
+    try {
+        $loginLogoUrl = \App\Services\SiteSettingsService::getLogoUrl();
+    } catch (\Throwable) {
+        $loginLogoUrl = asset('logo.png') . '?v=' . (@filemtime(public_path('logo.png')) ?: '2');
+    }
+@endphp
 @if (request()->routeIs('filament.*.auth.*'))
 <style>
-    /* 1. Masquer le logo au-dessus du "Sign in" uniquement sur les pages d'authentification */
+    /* 1. Centrer le nouveau logo au-dessus du titre de connexion */
     .fi-simple-header .fi-logo {
-        display: none !important;
+        display: flex !important;
+        justify-content: center !important;
+        margin-bottom: 0.5rem !important;
     }
 
     /* 2. Fond de page d'authentification */
@@ -20,7 +29,7 @@
         z-index: 0 !important;
         background-image: 
             radial-gradient(circle at center, rgba(13, 21, 39, 0.45) 0%, rgba(13, 21, 39, 0.88) 100%),
-            url('/logo.png') !important;
+            url('{{ $loginLogoUrl }}') !important;
         background-repeat: no-repeat !important;
         background-position: center center !important;
         background-size: min(580px, 80vw) auto !important;

@@ -20,13 +20,7 @@
 
         @layer base {
             :root {
-                --bg-core: #071329;
-                --bg-edge: #030711;
-                --ring-primary: rgba(56, 189, 248, 0.72);
-                --ring-secondary: rgba(16, 185, 129, 0.68);
-                --ring-accent: rgba(251, 191, 36, 0.56);
-                --cycle-duration: 14s;
-                --ring-count: 14;
+                --bg-page: #ffffff;
             }
 
             html,
@@ -36,7 +30,7 @@
                 inline-size: 100%;
                 block-size: 100%;
                 overflow: hidden;
-                background: radial-gradient(circle at center, var(--bg-core) 0%, var(--bg-edge) 75%);
+                background-color: var(--bg-page);
             }
         }
 
@@ -44,91 +38,128 @@
             .infinity-stage {
                 position: fixed;
                 inset: 0;
-                display: grid;
-                place-items: center;
-                overflow: hidden;
+                inline-size: 100%;
+                block-size: 100%;
+                background-color: var(--bg-page);
             }
 
-            .center-point {
-                position: absolute;
-                inline-size: 10px;
-                block-size: 10px;
-                border-radius: 50%;
-                background: radial-gradient(circle, #ffffff 0%, var(--ring-primary) 60%, transparent 100%);
-                box-shadow: 0 0 24px 6px rgba(56, 189, 248, 0.45);
-            }
-
-            .ring {
-                position: absolute;
-                inline-size: 135vmax;
-                block-size: 135vmax;
-                border-radius: 50%;
-                border: 2px solid var(--ring-primary);
-                box-shadow:
-                    0 0 18px rgba(56, 189, 248, 0.16),
-                    inset 0 0 18px rgba(56, 189, 248, 0.12);
-                pointer-events: none;
-                transform: scale(calc(0.03 + var(--i) * 0.072));
-                opacity: calc(0.88 - var(--i) * 0.055);
-            }
-
-            .ring:nth-child(3n + 2) {
-                border-color: var(--ring-secondary);
-                box-shadow:
-                    0 0 18px rgba(16, 185, 129, 0.16),
-                    inset 0 0 18px rgba(16, 185, 129, 0.12);
-            }
-
-            .ring:nth-child(3n + 3) {
-                border-color: var(--ring-accent);
-                box-shadow:
-                    0 0 16px rgba(251, 191, 36, 0.14),
-                    inset 0 0 16px rgba(251, 191, 36, 0.1);
-            }
-
-            @media (prefers-reduced-motion: no-preference) {
-                .ring {
-                    will-change: transform, opacity;
-                    animation: infinity-circles var(--cycle-duration) linear infinite;
-                    animation-delay: calc(var(--i) * -1s);
-                }
-            }
-
-            @keyframes infinity-circles {
-                0% {
-                    transform: scale(0.012);
-                    opacity: 0;
-                }
-                14% {
-                    transform: scale(0.034);
-                    opacity: 0.88;
-                }
-                34% {
-                    transform: scale(0.09);
-                    opacity: 0.94;
-                }
-                56% {
-                    transform: scale(0.24);
-                    opacity: 0.78;
-                }
-                78% {
-                    transform: scale(0.58);
-                    opacity: 0.48;
-                }
-                100% {
-                    transform: scale(1.25);
-                    opacity: 0;
-                }
+            #infinity-canvas {
+                display: block;
+                inline-size: 100%;
+                block-size: 100%;
             }
         }
     </style>
 </head>
 <body>
     <main class="infinity-stage" aria-label="{{ $siteName }}">
-        <div class="center-point" aria-hidden="true"></div>
-        @for ($i = 0; $i < 14; $i++)
-            <div class="ring" style="--i: {{ $i }};" aria-hidden="true"></div>
-        @endfor
+        <canvas id="infinity-canvas" aria-hidden="true"></canvas>
     </main>
+
+    <script>
+        (() => {
+            const canvas = document.getElementById('infinity-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d', { alpha: false });
+            if (!ctx) return;
+
+            // Palette officielle du site sur fond blanc
+            const PALETTE = ['#1877F2', '#00A868', '#FF6A00'];
+            const RING_COUNT = 16;
+            const RINGS_PER_SECOND = 0.85;
+            const MIN_RADIUS = 3;
+
+            const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let width = 0;
+            let height = 0;
+            let maxRadius = 0;
+            let dpr = 1;
+            let rafId = null;
+            let startTime = null;
+
+            function smoothstep(edge0, edge1, x) {
+                const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+                return t * t * (3 - 2 * t);
+            }
+
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.max(1, Math.floor(width * dpr));
+                canvas.height = Math.max(1, Math.floor(height * dpr));
+                maxRadius = Math.hypot(width / 2, height / 2) * 1.08;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function drawFrame(elapsedSeconds) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+
+                const cx = width / 2;
+                const cy = height / 2;
+                const cursor = elapsedSeconds * RINGS_PER_SECOND;
+                const headId = Math.floor(cursor);
+                const ratio = maxRadius / MIN_RADIUS;
+
+                for (let k = RING_COUNT - 1; k >= 0; k--) {
+                    const id = headId - k;
+                    const progress = (cursor - id) / RING_COUNT;
+                    if (progress <= 0 || progress >= 1) continue;
+
+                    const radius = MIN_RADIUS * Math.pow(ratio, progress);
+                    const fadeIn = smoothstep(0, 0.08, progress);
+                    const fadeOut = 1 - smoothstep(0.84, 1, progress);
+                    const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut * 0.85));
+
+                    if (alpha <= 0.004) continue;
+
+                    const colorIndex = ((id % PALETTE.length) + PALETTE.length) % PALETTE.length;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = PALETTE[colorIndex];
+                    ctx.globalAlpha = alpha;
+                    ctx.lineWidth = 1.6 + progress * 1.2;
+                    ctx.stroke();
+                }
+
+                // Point central discret sur fond blanc
+                ctx.globalAlpha = 0.9;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#1877F2';
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            function loop(timestamp) {
+                if (startTime === null) startTime = timestamp;
+                const elapsed = (timestamp - startTime) / 1000;
+                drawFrame(elapsed);
+                rafId = window.requestAnimationFrame(loop);
+            }
+
+            function syncMotion() {
+                if (rafId !== null) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                if (reducedMotionQuery.matches) {
+                    drawFrame(0);
+                } else {
+                    startTime = null;
+                    rafId = window.requestAnimationFrame(loop);
+                }
+            }
+
+            resize();
+            window.addEventListener('resize', () => {
+                resize();
+                if (reducedMotionQuery.matches) drawFrame(0);
+            });
+            reducedMotionQuery.addEventListener('change', syncMotion);
+            syncMotion();
+        })();
+    </script>
 </body>
 </html>

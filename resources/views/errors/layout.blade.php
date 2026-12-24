@@ -11,7 +11,7 @@
         $logoUrl = \App\Services\SiteSettingsService::getLogoUrl($branding);
         $siteName = $branding['site_name'] ?: 'EDUCULT';
     } catch (\Throwable) {
-        $logoUrl = asset('logo.png');
+        $logoUrl = asset('logo.png') . '?v=' . (@filemtime(public_path('logo.png')) ?: '2');
         $siteName = 'EDUCULT';
     }
 
