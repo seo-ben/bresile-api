@@ -81,6 +81,16 @@ class AppSettingForm
                         ]),
 
                         Grid::make(2)->schema([
+                            Toggle::make('branding_show_email_in_footer')
+                                ->label(__('Afficher l’e-mail dans le pied de page (Footer)'))
+                                ->default(true),
+
+                            Toggle::make('branding_show_phone_in_footer')
+                                ->label(__('Afficher le numéro dans le pied de page (Footer)'))
+                                ->default(true),
+                        ]),
+
+                        Grid::make(2)->schema([
                             TextInput::make('branding_contact_address')
                                 ->label(__('Adresse Officielle (Reçus)'))
                                 ->placeholder(__('Brasília, Distrito Federal — Brésil')),

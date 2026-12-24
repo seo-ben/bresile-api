@@ -6,6 +6,7 @@ use App\Services\SiteSettingsService;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
@@ -56,8 +57,10 @@ class SiteIdentitySettings extends Page implements HasForms
             'tagline_fr'      => $settings['tagline_fr'],
             'tagline_en'      => $settings['tagline_en'],
             'tagline_pt'      => $settings['tagline_pt'],
-            'contact_email'   => $settings['contact_email'],
-            'contact_phone'       => $settings['contact_phone'],
+            'contact_email'        => $settings['contact_email'],
+            'contact_phone'        => $settings['contact_phone'],
+            'show_email_in_footer' => (bool) ($settings['show_email_in_footer'] ?? true),
+            'show_phone_in_footer' => (bool) ($settings['show_phone_in_footer'] ?? true),
             'contact_address'     => $settings['contact_address'],
             'website_url'         => $settings['website_url'],
             'cert_director_name'  => $settings['cert_director_name'],
@@ -127,13 +130,21 @@ class SiteIdentitySettings extends Page implements HasForms
                             TextInput::make('contact_email')
                                 ->label(__('Adresse E-mail de l’Application'))
                                 ->email()
-                                ->placeholder('contact@educult.com.br')
-                                ->required(),
+                                ->placeholder('contact@educult.com.br'),
 
                             TextInput::make('contact_phone')
                                 ->label(__('Numéro de Téléphone / WhatsApp de l’Application'))
-                                ->placeholder('+55 61 99999-0000')
-                                ->required(),
+                                ->placeholder('+55 61 99999-0000'),
+                        ]),
+
+                        Grid::make(2)->schema([
+                            Toggle::make('show_email_in_footer')
+                                ->label(__('Afficher l’e-mail dans le pied de page (Footer)'))
+                                ->default(true),
+
+                            Toggle::make('show_phone_in_footer')
+                                ->label(__('Afficher le numéro dans le pied de page (Footer)'))
+                                ->default(true),
                         ]),
 
                         Grid::make(2)->schema([
@@ -196,8 +207,10 @@ class SiteIdentitySettings extends Page implements HasForms
             'tagline_fr'      => $state['tagline_fr'] ?? '',
             'tagline_en'      => $state['tagline_en'] ?? '',
             'tagline_pt'      => $state['tagline_pt'] ?? '',
-            'contact_email'   => $state['contact_email'] ?? '',
-            'contact_phone'   => $state['contact_phone'] ?? '',
+            'contact_email'        => $state['contact_email'] ?? '',
+            'contact_phone'        => $state['contact_phone'] ?? '',
+            'show_email_in_footer' => (bool) ($state['show_email_in_footer'] ?? false),
+            'show_phone_in_footer' => (bool) ($state['show_phone_in_footer'] ?? false),
             'contact_address'     => $state['contact_address'] ?? '',
             'website_url'         => $state['website_url'] ?? '',
             'cert_director_name'  => $state['cert_director_name'] ?? '',

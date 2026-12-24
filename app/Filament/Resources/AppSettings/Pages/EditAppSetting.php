@@ -33,8 +33,10 @@ class EditAppSetting extends EditRecord
             $data['branding_tagline_fr']      = $merged['tagline_fr'];
             $data['branding_tagline_en']      = $merged['tagline_en'];
             $data['branding_tagline_pt']      = $merged['tagline_pt'];
-            $data['branding_contact_email']   = $merged['contact_email'];
-            $data['branding_contact_phone']   = $merged['contact_phone'];
+            $data['branding_contact_email']        = $merged['contact_email'];
+            $data['branding_contact_phone']        = $merged['contact_phone'];
+            $data['branding_show_email_in_footer'] = (bool) ($merged['show_email_in_footer'] ?? true);
+            $data['branding_show_phone_in_footer'] = (bool) ($merged['show_phone_in_footer'] ?? true);
             $data['branding_contact_address']         = $merged['contact_address'];
             $data['branding_website_url']             = $merged['website_url'];
             $data['branding_alt_payment_gateway_url'] = $merged['alt_payment_gateway_url'] ?? 'https://passerellepaiement.wasmer.app/api/v1';
@@ -68,8 +70,10 @@ class EditAppSetting extends EditRecord
                 'tagline_fr'      => $data['branding_tagline_fr'] ?? '',
                 'tagline_en'      => $data['branding_tagline_en'] ?? '',
                 'tagline_pt'      => $data['branding_tagline_pt'] ?? '',
-                'contact_email'   => $data['branding_contact_email'] ?? '',
-                'contact_phone'   => $data['branding_contact_phone'] ?? '',
+                'contact_email'        => $data['branding_contact_email'] ?? '',
+                'contact_phone'        => $data['branding_contact_phone'] ?? '',
+                'show_email_in_footer' => (bool) ($data['branding_show_email_in_footer'] ?? false),
+                'show_phone_in_footer' => (bool) ($data['branding_show_phone_in_footer'] ?? false),
                 'contact_address'         => $data['branding_contact_address'] ?? '',
                 'website_url'             => $data['branding_website_url'] ?? '',
                 'alt_payment_gateway_url' => $data['branding_alt_payment_gateway_url'] ?: 'https://passerellepaiement.wasmer.app/api/v1',
@@ -96,6 +100,8 @@ class EditAppSetting extends EditRecord
             $data['branding_tagline_pt'],
             $data['branding_contact_email'],
             $data['branding_contact_phone'],
+            $data['branding_show_email_in_footer'],
+            $data['branding_show_phone_in_footer'],
             $data['branding_contact_address'],
             $data['branding_website_url'],
             $data['branding_alt_payment_gateway_url'],

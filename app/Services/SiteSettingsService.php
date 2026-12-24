@@ -20,6 +20,8 @@ class SiteSettingsService
             'logo_data_uri'   => null,
             'contact_email'        => 'contact@educult.com.br',
             'contact_phone'        => '+55 61 99999-0000',
+            'show_email_in_footer' => true,
+            'show_phone_in_footer' => true,
             'contact_address'      => 'Brasília, Distrito Federal — Brésil',
             'website_url'          => 'https://educult.com.br',
             'cert_director_name'   => 'Direction Pédagogique EDUCULT',
@@ -57,6 +59,8 @@ class SiteSettingsService
     {
         $existing = self::get();
         $merged = array_merge($existing, $data);
+        $merged['show_email_in_footer'] = (bool) ($merged['show_email_in_footer'] ?? true);
+        $merged['show_phone_in_footer'] = (bool) ($merged['show_phone_in_footer'] ?? true);
         $merged['logo_data_uri'] = self::resolveLogoDataUri(
             $merged['logo_path'] ?? null,
             $existing['logo_path'] ?? null,
@@ -145,6 +149,8 @@ class SiteSettingsService
             'logo_url'        => self::getLogoUrl($s),
             'contact_email'       => $s['contact_email'],
             'contact_phone'       => $s['contact_phone'],
+            'show_email_in_footer' => (bool) ($s['show_email_in_footer'] ?? true),
+            'show_phone_in_footer' => (bool) ($s['show_phone_in_footer'] ?? true),
             'contact_address'     => $s['contact_address'],
             'website_url'         => $s['website_url'],
             'cert_director_name'  => $s['cert_director_name'],
