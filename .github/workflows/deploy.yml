@@ -12,45 +12,12 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build Laravel & Deploy via FTP
+    name: Deploy Laravel Code via FTP
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Setup PHP 8.3
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: mbstring, intl, xml, pdo_mysql, bcmath, zip, gd, curl
-          tools: composer:v2
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Prepare temporary environment for build
-        run: |
-          php -r '$e = file_get_contents(".env.example"); $e = preg_replace("/^APP_KEY=.*/m", "APP_KEY=base64:" . base64_encode(random_bytes(32)), $e); file_put_contents(".env", $e);'
-
-      - name: Install Composer dependencies
-        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
-
-      - name: Install NPM dependencies & build assets
-        run: |
-          npm install --no-audit --no-fund
-          npm run build
-          php artisan filament:assets
-
-      - name: Clean temporary files before FTP upload
-        run: |
-          php artisan config:clear
-          php artisan route:clear
-          php artisan view:clear
-          rm -f .env
-          rm -rf node_modules
 
       - name: Deploy files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -68,12 +35,18 @@ jobs:
             .github/**
             .env
             .env.*
+            vendor/**
             node_modules/**
+            public/css/filament/**
+            public/js/filament/**
+            public/fonts/filament/**
+            bootstrap/cache/*.php
             tests/**
             .phpunit*
             Anybuild
             AGENTS.md
             CLAUDE.md
+            db.sql
             storage/logs/*.log
             storage/app/public/**
             storage/framework/cache/data/**
