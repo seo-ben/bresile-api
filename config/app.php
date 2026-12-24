@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'EDUCULT'),
 
     /*
     |--------------------------------------------------------------------------
@@ -52,7 +52,9 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => env('APP_URL', 'https://educultapi.revolutech.pro'),
+
+    'frontend_url' => env('FRONTEND_URL', 'https://educult.com.br'),
 
     /*
     |--------------------------------------------------------------------------

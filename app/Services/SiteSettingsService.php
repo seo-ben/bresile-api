@@ -12,17 +12,17 @@ class SiteSettingsService
     public static function defaults(): array
     {
         return [
-            'site_name'       => 'École de Portugais',
+            'site_name'       => 'EDUCULT',
             'tagline_fr'      => 'ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL',
             'tagline_en'      => 'PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL',
             'tagline_pt'      => 'ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL',
             'logo_path'       => null,
             'logo_data_uri'   => null,
-            'contact_email'        => '',
+            'contact_email'        => 'contact@educult.com.br',
             'contact_phone'        => '+55 61 99999-0000',
             'contact_address'      => 'Brasília, Distrito Federal — Brésil',
-            'website_url'          => '',
-            'cert_director_name'   => 'Direction Pédagogique',
+            'website_url'          => 'https://educult.com.br',
+            'cert_director_name'   => 'Direction Pédagogique EDUCULT',
             'cert_director_title'  => 'Direction des Admissions & Mobilité Internationale',
             'cert_weekly_hours'    => '20 heures / semaine (Minimum consulaire VITEM IV respecté)',
             'cert_legal_footer'       => 'Document officiel sécurisé et vérifiable par QR Code. Valable pour les démarches consulaires et administratives.',

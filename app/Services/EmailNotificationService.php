@@ -43,8 +43,11 @@ class EmailNotificationService
                 ->first();
         }
 
+        $site = SiteSettingsService::get();
+        $siteName = $site['site_name'] ?: 'EDUCULT';
+
         // Si aucun template en base, fallback sur un template par défaut
-        $subject = $template ? $template->subject : "Notification École de Portugais";
+        $subject = $template ? $template->subject : "Notification {$siteName}";
         $body = $template ? $template->body_html : "<p>Bonjour {{student_name}}, une mise à jour est disponible sur votre dossier.</p>";
 
         // 2. Détermination de l'expéditeur
@@ -77,9 +80,9 @@ class EmailNotificationService
 
         // 5. Envoi direct via le Mailer Laravel
         try {
-            Mail::html($parsedBody, function ($message) use ($recipient, $fromEmail, $parsedSubject) {
+            Mail::html($parsedBody, function ($message) use ($recipient, $fromEmail, $parsedSubject, $siteName) {
                 $message->to($recipient->email)
-                    ->from($fromEmail, 'École de Portugais Brésilien')
+                    ->from($fromEmail, $siteName)
                     ->subject($parsedSubject);
             });
 

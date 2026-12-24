@@ -369,7 +369,7 @@ class EventController extends Controller
         $unitAmount = $isZeroDecimal ? (int) round($amount) : (int) round($amount * 100);
 
         $origin = $request->headers->get('origin');
-        $defaultFrontend = app()->environment('production') ? 'https://bresile.wasmer.app' : 'http://127.0.0.1:5173';
+        $defaultFrontend = app()->environment('production') ? 'https://educult.com.br' : 'http://127.0.0.1:5173';
         $frontendUrl = rtrim($origin ?: env('FRONTEND_URL', $defaultFrontend), '/');
 
         $successUrl = "{$frontendUrl}/portail?tab=events&event_payment=success&participation_id={$participation->id}&session_id={CHECKOUT_SESSION_ID}";

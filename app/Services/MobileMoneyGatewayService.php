@@ -51,9 +51,9 @@ class MobileMoneyGatewayService
             : 0;
         $isCombined = $serviceFeeFcfa > 0 && $amountFcfa > $serviceFeeFcfa;
 
-        $origin = rtrim((string) ($frontendOrigin ?: config('app.frontend_url', 'https://bresile.wasmer.app')), '/');
+        $origin = rtrim((string) ($frontendOrigin ?: config('app.frontend_url', 'https://educult.com.br')), '/');
         $returnUrl = $origin . '/portail?tab=payments&mm_return=1';
-        $webhookUrl = rtrim((string) config('app.url', 'https://bresileapi.wasmer.app'), '/') . '/api/v1/payments/mobile-money/webhook';
+        $webhookUrl = rtrim((string) config('app.url', 'https://educultapi.revolutech.pro'), '/') . '/api/v1/payments/mobile-money/webhook';
 
         $customerName = trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? '')) ?: $user->email;
         $customerPhone = $user->profile?->phone ? preg_replace('/\s+/', '', (string) $user->profile->phone) : null;

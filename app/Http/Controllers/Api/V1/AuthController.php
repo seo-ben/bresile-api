@@ -166,10 +166,10 @@ class AuthController extends Controller
             ]);
 
             $site = SiteSettingsService::get();
-            $siteName = $site['site_name'] ?: 'École de Portugais';
-            $fromEmail = $site['contact_email'] ?: config('mail.from.address', 'noreply@example.com');
+            $siteName = $site['site_name'] ?: 'EDUCULT';
+            $fromEmail = $site['contact_email'] ?: config('mail.from.address', 'contact@educult.com.br');
 
-            $frontendBase = rtrim((string) ($validated['frontend_url'] ?: config('app.frontend_url', 'https://bresile.wasmer.app')), '/');
+            $frontendBase = rtrim((string) ($validated['frontend_url'] ?: config('app.frontend_url', 'https://educult.com.br')), '/');
             $resetLink = $frontendBase . '/mot-de-passe-oublie?email=' . urlencode($email) . '&code=' . urlencode($code);
 
             $studentName = trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? '')) ?: $email;

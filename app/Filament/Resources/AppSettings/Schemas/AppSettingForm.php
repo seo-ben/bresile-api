@@ -40,7 +40,7 @@ class AppSettingForm
                         Grid::make(2)->schema([
                             TextInput::make('branding_site_name')
                                 ->label(__('Nom du Site / École'))
-                                ->placeholder(__('Ex: Nom de votre école'))
+                                ->placeholder(__('Ex: EDUCULT'))
                                 ->required(fn ($get): bool => $get('setting_key') === 'site.branding'),
 
                             FileUpload::make('branding_logo_path')
@@ -73,7 +73,7 @@ class AppSettingForm
                             TextInput::make('branding_contact_email')
                                 ->label(__('Adresse E-mail de l’Application (Footer & Reçus)'))
                                 ->email()
-                                ->placeholder('contact@exemple.com'),
+                                ->placeholder('contact@educult.com.br'),
 
                             TextInput::make('branding_contact_phone')
                                 ->label(__('Numéro de Téléphone / WhatsApp (Footer & Reçus)'))
@@ -87,7 +87,7 @@ class AppSettingForm
 
                             TextInput::make('branding_website_url')
                                 ->label(__('Site Web (Reçus)'))
-                                ->placeholder('www.exemple.com'),
+                                ->placeholder('https://educult.com.br'),
                         ]),
 
                         Grid::make(2)->schema([

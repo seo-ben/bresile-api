@@ -260,15 +260,15 @@ class RegistrationFormAndSettingsSeeder extends Seeder
             [
                 'setting_key' => 'site.branding',
                 'value_json'  => json_encode([
-                    'site_name'       => 'École de Portugais',
+                    'site_name'       => 'EDUCULT',
                     'tagline_fr'      => 'ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL',
                     'tagline_en'      => 'PORTUGUESE SCHOOL & STUDENT MOBILITY IN BRAZIL',
                     'tagline_pt'      => 'ESCOLA DE PORTUGUÊS & MOBILIDADE NO BRASIL',
                     'logo_path'       => file_exists($defaultLogoDest) ? 'site_branding/logo.png' : null,
-                    'contact_email'   => 'contact@exemple.com',
+                    'contact_email'   => 'contact@educult.com.br',
                     'contact_phone'   => '+55 61 99999-0000',
                     'contact_address' => 'Brasília, Distrito Federal — Brésil',
-                    'website_url'     => 'www.exemple.com',
+                    'website_url'     => 'https://educult.com.br',
                 ], JSON_UNESCAPED_UNICODE),
                 'description' => 'Identité du site : Logo, nom, slogan multilingue (FR/EN/PT) et coordonnées de contact',
             ],

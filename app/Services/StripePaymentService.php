@@ -43,7 +43,7 @@ class StripePaymentService
         $tuitionAmount = $isCombined ? round($amount - $serviceFeeAmount, 2) : $amount;
 
         $origin = request()?->headers->get('origin');
-        $defaultFrontend = app()->environment('production') ? 'https://bresile.wasmer.app' : 'http://127.0.0.1:5173';
+        $defaultFrontend = app()->environment('production') ? 'https://educult.com.br' : 'http://127.0.0.1:5173';
         $frontendUrl = rtrim($origin ?: env('FRONTEND_URL', $defaultFrontend), '/');
         $successUrl = "{$frontendUrl}/portail?payment=success&session_id={CHECKOUT_SESSION_ID}";
         $cancelUrl = "{$frontendUrl}/portail?payment=cancelled";

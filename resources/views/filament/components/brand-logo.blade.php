@@ -1,7 +1,7 @@
 @php
     $branding = \App\Services\SiteSettingsService::get();
     $logoUrl = \App\Services\SiteSettingsService::getLogoUrl($branding);
-    $siteName = $branding['site_name'] ?: 'Administration';
+    $siteName = $branding['site_name'] ?: 'EDUCULT';
     $isPtBr = app()->getLocale() === 'pt_BR';
     $tagline = $isPtBr
         ? ($branding['tagline_pt'] ?: 'Escola de Português & Mobilidade no Brasil')

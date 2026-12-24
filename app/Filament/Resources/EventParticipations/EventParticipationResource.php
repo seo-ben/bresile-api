@@ -246,7 +246,7 @@ class EventParticipationResource extends Resource
                             $baseUrl = rtrim((string) ($settings['alt_payment_gateway_url'] ?? MobileMoneyGatewayService::DEFAULT_BASE_URL), '/');
                             $pubKey = trim((string) ($settings['alt_payment_public_key'] ?? MobileMoneyGatewayService::DEFAULT_PUBLIC_KEY));
                             $amountXof = max(100, (int) round(CurrencyService::convert($amount, $currency, 'XOF')));
-                            $frontendUrl = rtrim((string) config('app.frontend_url', env('FRONTEND_URL', 'https://bresile.wasmer.app')), '/');
+                            $frontendUrl = rtrim((string) config('app.frontend_url', env('FRONTEND_URL', 'https://educult.com.br')), '/');
 
                             $res = Http::withHeaders([
                                 'X-Public-Key' => $pubKey,

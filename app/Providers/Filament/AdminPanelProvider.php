@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName(fn () => \App\Services\SiteSettingsService::get()['site_name'] ?: 'Administration')
+            ->brandName(fn () => \App\Services\SiteSettingsService::get()['site_name'] ?: 'EDUCULT')
             ->brandLogo(fn () => view('filament.components.brand-logo'))
             ->brandLogoHeight('3.2rem')
             ->favicon(fn () => \App\Services\SiteSettingsService::getLogoUrl())
@@ -39,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->userMenuItems([
                 MenuItem::make()
                     ->label(fn () => __('Portail Public'))
-                    ->url('http://localhost:5173', shouldOpenInNewTab: true)
+                    ->url(fn () => rtrim((string) config('app.frontend_url', 'https://educult.com.br'), '/'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-arrow-top-right-on-square'),
                 MenuItem::make()
                     ->label(fn () => __('Piste d’Audit & Sécurité'))
